@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fa" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Session Planner</title>
+
+<!-- ═══ PWA MANIFEST (inline) ═══ -->
+<link rel="manifest" href="data:application/manifest+json,{
+  %22name%22:%22Session Planner%22,
+  %22short_name%22:%22Planner%22,
+  %22description%22:%22Weekly therapy session planner%22,
+  %22start_url%22:%22.%22,
+  %22display%22:%22standalone%22,
+  %22background_color%22:%22%23f5f5f0%22,
+  %22theme_color%22:%22%237a9e7e%22,
+  %22orientation%22:%22portrait%22,
+  %22icons%22:[
+    {%22src%22:%22data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%237a9e7e'/%3E%3Crect x='96' y='140' width='320' height='36' rx='8' fill='%23fff' opacity='.9'/%3E%3Crect x='96' y='210' width='220' height='28' rx='8' fill='%23fff' opacity='.7'/%3E%3Crect x='96' y='268' width='270' height='28' rx='8' fill='%23fff' opacity='.7'/%3E%3Crect x='96' y='326' width='180' height='28' rx='8' fill='%23fff' opacity='.5'/%3E%3C/svg%3E%22,
+     %22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any maskable%22}
+  ]
+}"/>
+
+<!-- iOS PWA meta tags -->
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Session Planner"/>
+<meta name="theme-color" content="#7a9e7e"/>
+
+<!-- iOS icon (inline SVG as data URI) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%237a9e7e'/%3E%3Crect x='96' y='140' width='320' height='36' rx='8' fill='%23fff' opacity='.9'/%3E%3Crect x='96' y='210' width='220' height='28' rx='8' fill='%23fff' opacity='.7'/%3E%3Crect x='96' y='268' width='270' height='28' rx='8' fill='%23fff' opacity='.7'/%3E%3Crect x='96' y='326' width='180' height='28' rx='8' fill='%23fff' opacity='.5'/%3E%3C/svg%3E"/>
+
+<style>
+:root{
+  --bg:#f5f5f0;--surface:#fff;--border:#dde0d8;
+  --header-bg:#e8ede5;--header-text:#3d4a3a;
+  --time-col:#f0f2ee;--muted:#8a9487;--text:#2c2c2c;
+  --accent:#7a9e7e;--accent-light:#eaf2eb;--accent-text:#2e5c33;
+  --today-bg:#e6f0e7;--today-header:#c8deca;
+  --amber:#f5a623;--amber-light:#fff8ec;--amber-text:#7a4e00;
+  --danger:#c0392b;--danger-light:#fdf0ef;
+  --shadow:0 2px 12px rgba(0,0,0,.07);
+  --radius:10px;--font:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);font-family:var(--font);color:var(--text);min-height:100vh;padding:16px 12px 40px;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding:0 2px}
+.logo h1{font-size:1.1rem;font-weight:700;color:var(--header-text)}
+.logo span{font-size:.7rem;color:var(--muted);margin-top:1px;display:block}
+.week-nav{display:flex;align-items:center;gap:6px}
+.week-nav button{background:var(--surface);border:1px solid var(--border);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:1rem;color:var(--header-text);display:flex;align-items:center;justify-content:center;transition:background .15s}
+.week-nav button:hover{background:var(--header-bg)}
+.week-label{font-size:.72rem;font-weight:600;color:var(--header-text);min-width:130px;text-align:center;line-height:1.4}
+.actions{display:flex;gap:8px;margin-bottom:12px;justify-content:flex-end}
+.btn{padding:6px 13px;border-radius:8px;border:none;font-size:.76rem;font-weight:600;cursor:pointer;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn-clear{background:var(--danger-light);color:var(--danger);border:1px solid #f0c4c0}
+.btn-today{background:var(--accent-light);color:var(--accent-text);border:1px solid #c0d9c2}
+.grid-wrapper{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--radius);box-shadow:var(--shadow);background:var(--surface)}
+.grid{display:grid;grid-template-columns:52px repeat(7,minmax(82px,1fr));min-width:630px;border-radius:var(--radius);overflow:hidden}
+.grid-header{background:var(--header-bg);padding:8px 4px;text-align:center;font-size:.68rem;font-weight:700;color:var(--header-text);text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--border);line-height:1.4}
+.grid-header.today-hdr{background:var(--today-header);color:var(--accent-text)}
+.grid-header .g-day{font-size:.68rem;font-weight:700;letter-spacing:.4px}
+.grid-header .g-date{font-size:.82rem;font-weight:800;display:block;margin:1px 0}
+.grid-header.today-hdr .g-date{background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;margin:2px auto 1px}
+.grid-header .sh-date{font-size:.6rem;color:var(--muted);font-weight:500;direction:rtl}
+.grid-header.today-hdr .sh-date{color:var(--accent-text)}
+.time-label{background:var(--time-col);padding:0 5px;display:flex;align-items:center;justify-content:flex-end;font-size:.67rem;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);border-right:1px solid var(--border);height:54px;position:sticky;left:0;z-index:1}
+.cell{border-bottom:1px solid var(--border);border-right:1px solid var(--border);height:54px;padding:4px 6px;cursor:pointer;position:relative;transition:background .12s;display:flex;align-items:center}
+.cell:hover{filter:brightness(.96)}
+.cell.today-col{background:#f8fbf8}
+.cell.is-recurring{background:var(--accent-light)}
+.cell.is-recurring.today-col{background:#dceedd}
+.cell.is-exception{background:var(--amber-light)}
+.cell.is-exception.today-col{background:#fdf3db}
+.cell-inner{width:100%;overflow:hidden}
+.cell-name{font-size:.72rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell.is-recurring .cell-name{color:var(--accent-text)}
+.cell.is-exception .cell-name{color:var(--amber-text)}
+.cell-tag{font-size:.58rem;font-weight:500;margin-top:1px;opacity:.75}
+.cell.is-recurring .cell-tag{color:var(--accent)}
+.cell.is-exception .cell-tag{color:var(--amber)}
+.cell-empty{font-size:.65rem;color:var(--border);font-weight:400}
+.legend{margin-top:12px;display:flex;gap:14px;justify-content:flex-end;padding:0 2px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:.67rem;color:var(--muted)}
+.legend-dot{width:10px;height:10px;border-radius:3px}
+.dot-recurring{background:var(--accent-light);border:1px solid #c0d9c2}
+.dot-exception{background:var(--amber-light);border:1px solid #f5d08a}
+.dot-today{background:var(--today-header);border:1px solid #b0ccb2}
+
+/* INSTALL BANNER */
+#installBanner{display:none;align-items:center;justify-content:space-between;background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;margin-bottom:14px;gap:10px}
+#installBanner.visible{display:flex}
+#installBanner span{font-size:.78rem;font-weight:500;flex:1}
+#installBanner button{background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:7px;padding:5px 12px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap}
+#installBanner .dismiss{background:none;border:none;font-size:1.1rem;padding:0 4px;opacity:.7}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:14px;padding:20px 18px;width:100%;max-width:320px;box-shadow:0 8px 32px rgba(0,0,0,.18);transform:translateY(16px);transition:transform .2s}
+.overlay.open .modal{transform:translateY(0)}
+.modal h2{font-size:.92rem;font-weight:700;color:var(--header-text);margin-bottom:2px}
+.modal .modal-sub{font-size:.7rem;color:var(--muted);margin-bottom:14px}
+.modal input{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:var(--font);color:var(--text);outline:none;transition:border .15s;margin-bottom:14px}
+.modal input:focus{border-color:var(--accent)}
+.modal-actions{display:flex;flex-direction:column;gap:8px}
+.mbtn{padding:10px;border-radius:9px;border:none;font-size:.8rem;font-weight:600;cursor:pointer;transition:opacity .15s;text-align:center}
+.mbtn:hover{opacity:.85}
+.mbtn-recurring{background:var(--accent);color:#fff}
+.mbtn-exception{background:#f5a623;color:#fff}
+.mbtn-delete{background:var(--danger-light);color:var(--danger);border:1px solid #f0c4c0}
+.mbtn-cancel{background:var(--header-bg);color:var(--header-text)}
+.modal-divider{height:1px;background:var(--border);margin:4px 0}
+.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(80px);background:#2c2c2c;color:#fff;padding:8px 18px;border-radius:20px;font-size:.77rem;font-weight:500;opacity:0;transition:all .3s;pointer-events:none;z-index:99;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:480px){body{padding-left:6px;padding-right:6px}.logo h1{font-size:1rem}.week-label{min-width:110px;font-size:.67rem}}
+</style>
+</head>
+<body>
+
+<!-- Install banner -->
+<div id="installBanner">
+  <span>Install this app on your home screen for quick access.</span>
+  <button id="installBtn">Install</button>
+  <button class="dismiss" id="dismissBanner">✕</button>
+</div>
+
+<header>
+  <div class="logo">
+    <h1>Session Planner</h1>
+    <span id="sessionCount">—</span>
+  </div>
+  <div class="week-nav">
+    <button id="prevWeek">‹</button>
+    <div class="week-label" id="weekLabel"></div>
+    <button id="nextWeek">›</button>
+  </div>
+</header>
+
+<div class="actions">
+  <button class="btn btn-today" id="todayBtn">Today</button>
+  <button class="btn btn-clear" id="clearBtn">Clear Week</button>
+</div>
+
+<div class="grid-wrapper">
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot dot-today"></div>Today</div>
+  <div class="legend-item"><div class="legend-dot dot-recurring"></div>Recurring</div>
+  <div class="legend-item"><div class="legend-dot dot-exception"></div>This week only</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <h2 id="modalTitle">Edit Session</h2>
+    <div class="modal-sub" id="modalSub"></div>
+    <input type="text" id="modalInput" placeholder="Client name…" maxlength="40"/>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Service Worker (inline) ───────────────────────────────────────────────────
+const SW_SRC = `
+const CACHE='session-planner-v1';
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>c.addAll([location.pathname||'/'])));
+  self.skipWaiting();
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener('fetch',e=>{
+  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{
+    if(res.status===200){const c=res.clone();caches.open(CACHE).then(cache=>cache.put(e.request,c));}
+    return res;
+  }).catch(()=>caches.match(e.request))));
+});
+`;
+
+if('serviceWorker' in navigator) {
+  const blob = new Blob([SW_SRC], {type:'application/javascript'});
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+}
+
+// ── PWA Install prompt ────────────────────────────────────────────────────────
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if(!localStorage.getItem('installDismissed')) {
+    document.getElementById('installBanner').classList.add('visible');
+  }
+});
+document.getElementById('installBtn').onclick = async () => {
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const {outcome} = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBanner').classList.remove('visible');
+  if(outcome==='accepted') showToast('App installed!');
+};
+document.getElementById('dismissBanner').onclick = () => {
+  document.getElementById('installBanner').classList.remove('visible');
+  localStorage.setItem('installDismissed','1');
+};
+
+// ── Shamsi conversion ─────────────────────────────────────────────────────────
+const SHAMSI_MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const FA_DIGITS=['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+function toFaNum(n){return String(n).split('').map(d=>FA_DIGITS[+d]||d).join('')}
+function gregorianToShamsi(gy,gm,gd){
+  const g_d=[0,31,(gy%4===0&&gy%100!==0)||gy%400===0?29:28,31,30,31,30,31,31,30,31,30,31];
+  let jy=gy<=1600?0:979;
+  gy-=gy<=1600?621:1600;
+  let gy2=gm>2?gy+1:gy;
+  let days=(365*gy2)+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)-80
+    +gd+[0,31,59,90,120,151,181,212,243,273,304,334][gm-1];
+  jy+=33*Math.floor(days/12053);days%=12053;
+  jy+=4*Math.floor(days/1461);days%=1461;
+  if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365;}
+  let jm=days<186?1+Math.floor(days/31):7+Math.floor((days-186)/30);
+  let jd=1+(days<186?days%31:(days-186)%30);
+  return{y:jy,m:jm,d:jd};
+}
+function shamsiLabel(date){
+  const s=gregorianToShamsi(date.getFullYear(),date.getMonth()+1,date.getDate());
+  return`${toFaNum(s.d)} ${SHAMSI_MONTHS[s.m-1]}`;
+}
+function shamsiWeekRange(dates){
+  const s0=gregorianToShamsi(dates[0].getFullYear(),dates[0].getMonth()+1,dates[0].getDate());
+  const s1=gregorianToShamsi(dates[6].getFullYear(),dates[6].getMonth()+1,dates[6].getDate());
+  return`${toFaNum(s0.d)} ${SHAMSI_MONTHS[s0.m-1]} – ${toFaNum(s1.d)} ${SHAMSI_MONTHS[s1.m-1]}`;
+}
+
+// ── Storage ───────────────────────────────────────────────────────────────────
+function recKey(date,h){const dow=['SUN','MON','TUE','WED','THU','FRI','SAT'][date.getDay()];return`therapy_rec_${dow}_${h}`}
+function excKey(date,h){return`therapy_exc_${date.toISOString().slice(0,10)}_${h}`}
+function getRec(date,h){return localStorage.getItem(recKey(date,h))||''}
+function setRec(date,h,v){v.trim()?localStorage.setItem(recKey(date,h),v.trim()):localStorage.removeItem(recKey(date,h))}
+function getExc(date,h){return localStorage.getItem(excKey(date,h))}
+function setExc(date,h,v){localStorage.setItem(excKey(date,h),v.trim())}
+function clearExc(date,h){localStorage.removeItem(excKey(date,h))}
+function cellInfo(date,h){
+  const exc=getExc(date,h);
+  if(exc!==null) return{name:exc,type:exc?'exception':'blocked'};
+  const rec=getRec(date,h);
+  if(rec) return{name:rec,type:'recurring'};
+  return{name:'',type:'empty'};
+}
+
+// ── Week helpers ──────────────────────────────────────────────────────────────
+let weekOffset=0;
+const DAYS=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
+const DAYS_FA=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه'];
+const HOURS=Array.from({length:15},(_,i)=>8+i);
+
+function getWeekDates(off){
+  const now=new Date(),dow=now.getDay();
+  const sat=new Date(now);
+  sat.setDate(now.getDate()-((dow+1)%7)+off*7);
+  sat.setHours(0,0,0,0);
+  return Array.from({length:7},(_,i)=>{const d=new Date(sat);d.setDate(sat.getDate()+i);return d});
+}
+function isToday(d){const t=new Date();return d.getDate()===t.getDate()&&d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear()}
+function fmtGDate(d){return`${d.getDate()} ${d.toLocaleString('en',{month:'short'})}`}
+function countSessions(dates){return dates.reduce((s,d)=>s+HOURS.filter(h=>cellInfo(d,h).name).length,0)}
+
+// ── Build Grid ────────────────────────────────────────────────────────────────
+function buildGrid(){
+  const grid=document.getElementById('grid');
+  grid.innerHTML='';
+  const dates=getWeekDates(weekOffset);
+  const wl=document.getElementById('weekLabel');
+  wl.innerHTML=`<span>${fmtGDate(dates[0])} – ${fmtGDate(dates[6])}</span><br><span style="font-weight:500;color:var(--muted);direction:rtl">${shamsiWeekRange(dates)}</span>`;
+  const cnt=countSessions(dates);
+  document.getElementById('sessionCount').textContent=cnt===0?'No sessions this week':`${cnt} session${cnt!==1?'s':''} this week`;
+
+  const corner=document.createElement('div');
+  corner.className='grid-header';
+  corner.style.cssText='background:var(--time-col);border-right:1px solid var(--border)';
+  grid.appendChild(corner);
+
+  dates.forEach((d,i)=>{
+    const h=document.createElement('div');
+    h.className='grid-header'+(isToday(d)?' today-hdr':'');
+    h.innerHTML=`<span class="g-day">${DAYS_FA[i]}</span><span class="g-date">${d.getDate()}</span><span class="sh-date">${shamsiLabel(d)}</span>`;
+    grid.appendChild(h);
+  });
+
+  HOURS.forEach(hour=>{
+    const tl=document.createElement('div');
+    tl.className='time-label';
+    tl.textContent=`${String(hour).padStart(2,'0')}:00`;
+    grid.appendChild(tl);
+    dates.forEach(d=>{
+      const info=cellInfo(d,hour);
+      const cell=document.createElement('div');
+      const today=isToday(d);
+      cell.className='cell'+(today?' today-col':'')+(info.type==='recurring'?' is-recurring':info.type==='exception'?' is-exception':'');
+      if(info.name){
+        cell.innerHTML=`<div class="cell-inner"><div class="cell-name">${info.name}</div><div class="cell-tag">${info.type==='exception'?'this week':'recurring'}</div></div>`;
+      } else {
+        cell.innerHTML=`<span class="cell-empty">+ add</span>`;
+      }
+      cell.addEventListener('click',()=>openModal(d,hour,info));
+      grid.appendChild(cell);
+    });
+  });
+}
+
+// ── Modal ─────────────────────────────────────────────────────────────────────
+function openModal(date,hour,info){
+  const overlay=document.getElementById('overlay');
+  const input=document.getElementById('modalInput');
+  const title=document.getElementById('modalTitle');
+  const sub=document.getElementById('modalSub');
+  const actions=document.getElementById('modalActions');
+  const dayName=DAYS_FA[((date.getDay()+1)%7)];
+  const sh=gregorianToShamsi(date.getFullYear(),date.getMonth()+1,date.getDate());
+  title.textContent=`${dayName} ${String(hour).padStart(2,'0')}:00`;
+  sub.textContent=`${toFaNum(sh.d)} ${SHAMSI_MONTHS[sh.m-1]} · ${fmtGDate(date)}`;
+  input.value=info.name||'';
+  actions.innerHTML='';
+
+  function close(){overlay.classList.remove('open')}
+  function addBtn(label,cls,fn){
+    const b=document.createElement('button');
+    b.className=`mbtn ${cls}`;b.textContent=label;
+    b.addEventListener('click',()=>{close();fn();});
+    actions.appendChild(b);
+  }
+  function addDivider(){const d=document.createElement('div');d.className='modal-divider';actions.appendChild(d);}
+
+  if(info.type==='empty'){
+    addBtn('Save as recurring ↻','mbtn-recurring',()=>{
+      const v=input.value;if(!v.trim()){showToast('Enter a name first');openModal(date,hour,info);return;}
+      setRec(date,hour,v);clearExc(date,hour);buildGrid();showToast('Saved as recurring');
+    });
+    addBtn('Save for this week only','mbtn-exception',()=>{
+      const v=input.value;if(!v.trim()){showToast('Enter a name first');openModal(date,hour,info);return;}
+      setExc(date,hour,v);buildGrid();showToast('Saved as one-week exception');
+    });
+  } else if(info.type==='recurring'){
+    addBtn('Update recurring ↻','mbtn-recurring',()=>{
+      const v=input.value;if(!v.trim()){showToast('Enter a name first');openModal(date,hour,info);return;}
+      setRec(date,hour,v);clearExc(date,hour);buildGrid();showToast('Recurring updated');
+    });
+    addBtn('Override this week only','mbtn-exception',()=>{
+      const v=input.value;if(!v.trim()){showToast('Enter a name first');openModal(date,hour,info);return;}
+      setExc(date,hour,v);buildGrid();showToast('Exception saved for this week');
+    });
+    addDivider();
+    addBtn('Remove permanently','mbtn-delete',()=>{
+      localStorage.removeItem(recKey(date,hour));clearExc(date,hour);buildGrid();showToast('Removed permanently');
+    });
+  } else if(info.type==='exception'){
+    addBtn('Update this week','mbtn-exception',()=>{
+      const v=input.value;if(!v.trim()){showToast('Enter a name first');openModal(date,hour,info);return;}
+      setExc(date,hour,v);buildGrid();showToast('Exception updated');
+    });
+    addBtn('Restore recurring','mbtn-recurring',()=>{
+      clearExc(date,hour);buildGrid();showToast('Restored to recurring');
+    });
+    addDivider();
+    addBtn('Remove permanently','mbtn-delete',()=>{
+      localStorage.removeItem(recKey(date,hour));clearExc(date,hour);buildGrid();showToast('Removed permanently');
+    });
+  }
+  addDivider();
+  addBtn('Cancel','mbtn-cancel',()=>{});
+  overlay.classList.add('open');
+  setTimeout(()=>input.focus(),200);
+  overlay.onclick=e=>{if(e.target===overlay)close()};
+  input.onkeydown=e=>{if(e.key==='Escape')close()};
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────────
+document.getElementById('prevWeek').onclick=()=>{weekOffset--;buildGrid()};
+document.getElementById('nextWeek').onclick=()=>{weekOffset++;buildGrid()};
+document.getElementById('todayBtn').onclick=()=>{weekOffset=0;buildGrid()};
+document.getElementById('clearBtn').onclick=()=>{
+  const dates=getWeekDates(weekOffset);
+  let cleared=0;
+  dates.forEach(d=>HOURS.forEach(h=>{if(getExc(d,h)!==null){clearExc(d,h);cleared++;}}));
+  dates.forEach(d=>HOURS.forEach(h=>{localStorage.removeItem(recKey(d,h));}));
+  showToast('Week fully cleared');
+  buildGrid();
+};
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let _tt;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),1900);
+}
+
+buildGrid();
+</script>
+</body>
+</html>
