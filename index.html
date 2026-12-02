@@ -1,409 +1,1221 @@
 <!DOCTYPE html>
-<html lang="fa" dir="ltr">
+<html lang="en" dir="ltr">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Session Planner</title>
-
-<!-- ═══ PWA MANIFEST (inline) ═══ -->
-<link rel="manifest" href="data:application/manifest+json,{
-  %22name%22:%22Session Planner%22,
-  %22short_name%22:%22Planner%22,
-  %22description%22:%22Weekly therapy session planner%22,
-  %22start_url%22:%22.%22,
-  %22display%22:%22standalone%22,
-  %22background_color%22:%22%23f5f5f0%22,
-  %22theme_color%22:%22%237a9e7e%22,
-  %22orientation%22:%22portrait%22,
-  %22icons%22:[
-    {%22src%22:%22data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%237a9e7e'/%3E%3Crect x='96' y='140' width='320' height='36' rx='8' fill='%23fff' opacity='.9'/%3E%3Crect x='96' y='210' width='220' height='28' rx='8' fill='%23fff' opacity='.7'/%3E%3Crect x='96' y='268' width='270' height='28' rx='8' fill='%23fff' opacity='.7'/%3E%3Crect x='96' y='326' width='180' height='28' rx='8' fill='%23fff' opacity='.5'/%3E%3C/svg%3E%22,
-     %22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any maskable%22}
-  ]
-}"/>
-
-<!-- iOS PWA meta tags -->
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
-<meta name="apple-mobile-web-app-title" content="Session Planner"/>
-<meta name="theme-color" content="#7a9e7e"/>
-
-<!-- iOS icon (inline SVG as data URI) -->
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%237a9e7e'/%3E%3Crect x='96' y='140' width='320' height='36' rx='8' fill='%23fff' opacity='.9'/%3E%3Crect x='96' y='210' width='220' height='28' rx='8' fill='%23fff' opacity='.7'/%3E%3Crect x='96' y='268' width='270' height='28' rx='8' fill='%23fff' opacity='.7'/%3E%3Crect x='96' y='326' width='180' height='28' rx='8' fill='%23fff' opacity='.5'/%3E%3C/svg%3E"/>
-
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3a6a96">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sessions">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <style>
 :root{
-  --bg:#f5f5f0;--surface:#fff;--border:#dde0d8;
-  --header-bg:#e8ede5;--header-text:#3d4a3a;
-  --time-col:#f0f2ee;--muted:#8a9487;--text:#2c2c2c;
-  --accent:#7a9e7e;--accent-light:#eaf2eb;--accent-text:#2e5c33;
-  --today-bg:#e6f0e7;--today-header:#c8deca;
-  --amber:#f5a623;--amber-light:#fff8ec;--amber-text:#7a4e00;
-  --danger:#c0392b;--danger-light:#fdf0ef;
-  --shadow:0 2px 12px rgba(0,0,0,.07);
-  --radius:10px;--font:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --bg:#f8f3e7; --surface:#fffdf7; --line:#e4dccb; --ink:#23303b; --muted:#6b7480;
+  --head:#e4ecf3; --head-ink:#2c4a64; --time:#f1ebdc;
+  --sage-soft:#e1ecf6; --sage-ink:#25507a; --btn:#3a6a96; --btn-ink:#ffffff;
+  --amber:#c98512; --amber-soft:#fde9b8; --amber-ink:#7a4b00;
+  --rose:#b8453a; --rose-soft:#fceeed;
+  --today:#cfe0ee; --today-soft:#f1f6fa; --gold:#a8730a;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);font-family:var(--font);color:var(--text);min-height:100vh;padding:16px 12px 40px;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding:0 2px}
-.logo h1{font-size:1.1rem;font-weight:700;color:var(--header-text)}
-.logo span{font-size:.7rem;color:var(--muted);margin-top:1px;display:block}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#141a22; --surface:#1b232d; --line:#2c3846; --ink:#e8edf2; --muted:#98a4b2;
+    --head:#22303f; --head-ink:#cfe0ee; --time:#18202a;
+    --sage-soft:#1f3347; --sage-ink:#a9cdee; --btn:#7fb0dc; --btn-ink:#0c1620;
+    --amber:#e3a53a; --amber-soft:#3a2e14; --amber-ink:#f0c878;
+    --rose:#e0786d; --rose-soft:#3b2321;
+    --today:#274560; --today-soft:#1a2a3a; --gold:#e3b04a;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);min-height:100vh;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--btn);outline-offset:2px}
+.view[hidden],#app[hidden]{display:none}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.title h1{font-size:1.2rem;font-weight:700;color:var(--head-ink);line-height:1.2}
+.title p{font-size:.8rem;color:var(--muted)}
 .week-nav{display:flex;align-items:center;gap:6px}
-.week-nav button{background:var(--surface);border:1px solid var(--border);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:1rem;color:var(--header-text);display:flex;align-items:center;justify-content:center;transition:background .15s}
-.week-nav button:hover{background:var(--header-bg)}
-.week-label{font-size:.72rem;font-weight:600;color:var(--header-text);min-width:130px;text-align:center;line-height:1.4}
-.actions{display:flex;gap:8px;margin-bottom:12px;justify-content:flex-end}
-.btn{padding:6px 13px;border-radius:8px;border:none;font-size:.76rem;font-weight:600;cursor:pointer;transition:opacity .15s}
-.btn:hover{opacity:.85}
-.btn-clear{background:var(--danger-light);color:var(--danger);border:1px solid #f0c4c0}
-.btn-today{background:var(--accent-light);color:var(--accent-text);border:1px solid #c0d9c2}
-.grid-wrapper{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--radius);box-shadow:var(--shadow);background:var(--surface)}
-.grid{display:grid;grid-template-columns:52px repeat(7,minmax(82px,1fr));min-width:630px;border-radius:var(--radius);overflow:hidden}
-.grid-header{background:var(--header-bg);padding:8px 4px;text-align:center;font-size:.68rem;font-weight:700;color:var(--header-text);text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--border);line-height:1.4}
-.grid-header.today-hdr{background:var(--today-header);color:var(--accent-text)}
-.grid-header .g-day{font-size:.68rem;font-weight:700;letter-spacing:.4px}
-.grid-header .g-date{font-size:.82rem;font-weight:800;display:block;margin:1px 0}
-.grid-header.today-hdr .g-date{background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;margin:2px auto 1px}
-.grid-header .sh-date{font-size:.6rem;color:var(--muted);font-weight:500;direction:rtl}
-.grid-header.today-hdr .sh-date{color:var(--accent-text)}
-.time-label{background:var(--time-col);padding:0 5px;display:flex;align-items:center;justify-content:flex-end;font-size:.67rem;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);border-right:1px solid var(--border);height:54px;position:sticky;left:0;z-index:1}
-.cell{border-bottom:1px solid var(--border);border-right:1px solid var(--border);height:54px;padding:4px 6px;cursor:pointer;position:relative;transition:background .12s;display:flex;align-items:center}
-.cell:hover{filter:brightness(.96)}
-.cell.today-col{background:#f8fbf8}
-.cell.is-recurring{background:var(--accent-light)}
-.cell.is-recurring.today-col{background:#dceedd}
-.cell.is-exception{background:var(--amber-light)}
-.cell.is-exception.today-col{background:#fdf3db}
-.cell-inner{width:100%;overflow:hidden}
-.cell-name{font-size:.72rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cell.is-recurring .cell-name{color:var(--accent-text)}
-.cell.is-exception .cell-name{color:var(--amber-text)}
-.cell-tag{font-size:.58rem;font-weight:500;margin-top:1px;opacity:.75}
-.cell.is-recurring .cell-tag{color:var(--accent)}
-.cell.is-exception .cell-tag{color:var(--amber)}
-.cell-empty{font-size:.65rem;color:var(--border);font-weight:400}
-.legend{margin-top:12px;display:flex;gap:14px;justify-content:flex-end;padding:0 2px;flex-wrap:wrap}
-.legend-item{display:flex;align-items:center;gap:5px;font-size:.67rem;color:var(--muted)}
-.legend-dot{width:10px;height:10px;border-radius:3px}
-.dot-recurring{background:var(--accent-light);border:1px solid #c0d9c2}
-.dot-exception{background:var(--amber-light);border:1px solid #f5d08a}
-.dot-today{background:var(--today-header);border:1px solid #b0ccb2}
+.nb{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:1.4rem;line-height:1}
+.week-label{min-width:140px;text-align:center;line-height:1.3}
+.week-label b{display:block;font-size:.88rem;color:var(--head-ink)}
+.week-label span{font-size:.72rem;color:var(--muted)}
+.bar{display:flex;gap:8px;margin-bottom:10px}
 
-/* INSTALL BANNER */
-#installBanner{display:none;align-items:center;justify-content:space-between;background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;margin-bottom:14px;gap:10px}
-#installBanner.visible{display:flex}
-#installBanner span{font-size:.78rem;font-weight:500;flex:1}
-#installBanner button{background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:7px;padding:5px 12px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap}
-#installBanner .dismiss{background:none;border:none;font-size:1.1rem;padding:0 4px;opacity:.7}
+.b{border:0;border-radius:12px;padding:12px 16px;font-size:.92rem;font-weight:600;min-height:44px}
+.b.small{padding:8px 14px;min-height:36px;font-size:.82rem}
+.b.wide{width:100%}
+.b.primary{background:var(--btn);color:var(--btn-ink)}
+.b.amber{background:var(--amber-soft);color:var(--amber-ink);border:1px solid var(--amber)}
+.b.ghost{background:var(--head);color:var(--head-ink)}
+.b.danger{background:var(--rose-soft);color:var(--rose);border:1px solid var(--rose)}
+.b.danger.armed{background:var(--rose);color:#fff}
+.b:disabled{opacity:.45;cursor:default}
 
-/* MODAL */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s}
-.overlay.open{opacity:1;pointer-events:all}
-.modal{background:var(--surface);border-radius:14px;padding:20px 18px;width:100%;max-width:320px;box-shadow:0 8px 32px rgba(0,0,0,.18);transform:translateY(16px);transition:transform .2s}
-.overlay.open .modal{transform:translateY(0)}
-.modal h2{font-size:.92rem;font-weight:700;color:var(--header-text);margin-bottom:2px}
-.modal .modal-sub{font-size:.7rem;color:var(--muted);margin-bottom:14px}
-.modal input{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:var(--font);color:var(--text);outline:none;transition:border .15s;margin-bottom:14px}
-.modal input:focus{border-color:var(--accent)}
-.modal-actions{display:flex;flex-direction:column;gap:8px}
-.mbtn{padding:10px;border-radius:9px;border:none;font-size:.8rem;font-weight:600;cursor:pointer;transition:opacity .15s;text-align:center}
-.mbtn:hover{opacity:.85}
-.mbtn-recurring{background:var(--accent);color:#fff}
-.mbtn-exception{background:#f5a623;color:#fff}
-.mbtn-delete{background:var(--danger-light);color:var(--danger);border:1px solid #f0c4c0}
-.mbtn-cancel{background:var(--header-bg);color:var(--header-text)}
-.modal-divider{height:1px;background:var(--border);margin:4px 0}
-.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(80px);background:#2c2c2c;color:#fff;padding:8px 18px;border-radius:20px;font-size:.77rem;font-weight:500;opacity:0;transition:all .3s;pointer-events:none;z-index:99;white-space:nowrap}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media(max-width:480px){body{padding-left:6px;padding-right:6px}.logo h1{font-size:1rem}.week-label{min-width:110px;font-size:.67rem}}
+.install{display:flex;align-items:center;gap:10px;background:var(--btn);color:var(--btn-ink);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:.86rem}
+.install[hidden]{display:none}
+.install span{flex:1}
+.install .b{background:rgba(255,255,255,.22);color:inherit}
+.install .x{background:none;border:0;opacity:.85;font-size:1.1rem;width:36px;height:36px}
+
+/* ---------- Bottom tabs ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line);padding:0 max(0px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0px,env(safe-area-inset-left))}
+.tabs button{border:0;background:none;min-height:58px;font-size:.8rem;font-weight:600;color:var(--muted)}
+.tabs button.on{color:var(--btn);box-shadow:inset 0 3px 0 var(--btn)}
+
+/* ---------- Schedule: phone ---------- */
+.strip{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:6px 0 8px;margin-bottom:6px}
+.dtab{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);min-height:62px}
+.dtab .s{font-size:.7rem;color:var(--muted);font-weight:600}
+.dtab .n{font-size:1.1rem;font-weight:800;line-height:1.2}
+.dtab .p{font-size:.62rem;color:var(--muted)}
+.dtab.today .n{color:var(--btn)}
+.dtab.sel{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.dtab.sel .s,.dtab.sel .p,.dtab.sel .n{color:var(--btn-ink)}
+.dtab .dot{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--btn)}
+.dtab.sel .dot{background:var(--btn-ink)}
+.day-head{margin:6px 2px 10px}
+.day-head h2{font-size:1.15rem;color:var(--head-ink)}
+.day-head p{font-size:.82rem;color:var(--muted)}
+.day-head .tip{font-size:.72rem;margin-top:2px}
+.drow{display:flex;align-items:stretch;gap:10px;margin-bottom:8px}
+.dt{width:46px;flex:none;font-size:.82rem;font-weight:600;color:var(--muted);padding-top:15px;text-align:right}
+.slot{flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:left;padding:9px 14px;border-radius:14px;border:1px dashed var(--line);background:transparent;color:var(--muted)}
+.slot.rec{background:var(--sage-soft);border:1px solid transparent;color:var(--sage-ink)}
+.slot.exc{background:var(--amber-soft);border:1px solid var(--amber);color:var(--amber-ink)}
+.slot .nm{font-size:1rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .sub{font-size:.72rem;opacity:.85}
+.slot .add{font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.c{font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.c.ok{color:var(--sage-ink);border-color:var(--btn)}
+.c.no{color:var(--rose);border-color:var(--rose)}
+.c.paid{color:var(--gold);border-color:var(--gold)}
+.c.due{color:var(--rose);border-color:var(--rose);background:var(--rose-soft)}
+
+/* ---------- Schedule: wide screens ---------- */
+.week-view{display:none}
+@media (min-width:760px){
+  .week-view{display:block}
+  .day-view,.strip{display:none}
+}
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--surface);border-radius:12px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:56px repeat(7,minmax(88px,1fr));min-width:690px}
+.gh{background:var(--head);color:var(--head-ink);text-align:center;padding:7px 3px;border-bottom:2px solid var(--line);line-height:1.25;display:flex;flex-direction:column;align-items:center}
+.gh.corner{background:var(--time);position:sticky;left:0;z-index:2}
+.gh .dn{font-size:.74rem;font-weight:700}
+.gh .dd{font-size:1.05rem;font-weight:800;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.gh .dm{font-size:.68rem}
+.gh .dg{font-size:.62rem;color:var(--muted)}
+.gh.today{background:var(--today)}
+.gh.today .dd{background:var(--btn);color:var(--btn-ink)}
+.tl{position:sticky;left:0;z-index:1;background:var(--time);color:var(--muted);font-size:.72rem;font-weight:600;display:flex;align-items:center;justify-content:center;height:60px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.cell{display:flex;flex-direction:column;justify-content:center;gap:3px;width:100%;height:60px;padding:4px 7px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);overflow:hidden}
+.cell:hover{filter:brightness(.97)}
+.cell.today{background:var(--today-soft)}
+.cell.rec{background:var(--sage-soft)}
+.cell.exc{background:var(--amber-soft)}
+.cell .nm{font-size:.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell.rec .nm{color:var(--sage-ink)}
+.cell.exc .nm{color:var(--amber-ink)}
+.cell .tag{font-size:.62rem;color:var(--amber-ink)}
+.cell .plus{color:var(--line);font-size:.9rem}
+.marks{display:flex;gap:6px;font-size:.78rem;line-height:1;min-height:12px;align-items:center}
+.mk.ok{color:var(--sage-ink)} .mk.no{color:var(--rose)} .mk.paid{color:var(--gold)} .mk.due{color:var(--rose)} .mk.note{color:var(--muted)}
+.legend{margin-top:12px;display:none;flex-wrap:wrap;gap:6px 16px;font-size:.74rem;color:var(--muted)}
+@media (min-width:760px){.legend{display:flex}}
+.legend i{font-style:normal;margin-right:4px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid var(--line);vertical-align:-1px;margin-right:5px}
+.sw.rec{background:var(--sage-soft)} .sw.exc{background:var(--amber-soft)} .sw.td{background:var(--today)}
+
+/* ---------- Other views ---------- */
+.vhead{margin:4px 2px 12px}
+.vhead h1{font-size:1.3rem;color:var(--head-ink);line-height:1.2}
+.vhead p{font-size:.82rem;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h3,.sec{font-size:.95rem;color:var(--head-ink);margin-bottom:8px}
+.sec{margin:16px 2px 8px}
+.card .hint{margin-bottom:8px}
+.big{font-size:1.3rem;font-weight:800;color:var(--head-ink)}
+.big small{font-size:.76rem;font-weight:500;color:var(--muted)}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;min-height:60px}
+.crow .cmain{min-width:0;display:flex;flex-direction:column}
+.crow b{font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow small{font-size:.76rem;color:var(--muted)}
+.crow .cside{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.badge{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--rose-soft);color:var(--rose)}
+.badge.mute{background:var(--head);color:var(--muted);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:1.25rem;color:var(--head-ink)}
+.stats span{font-size:.72rem;color:var(--muted)}
+.hist{list-style:none;display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.hist li{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem;padding:6px 6px 6px 10px;background:var(--head);border-radius:10px}
+.hist button{border:0;background:none;color:var(--rose);font-size:.8rem;font-weight:700;padding:8px;min-height:36px}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.frm .full{grid-column:1/-1}
+.frm label{font-size:.76rem;color:var(--muted);display:block;margin-bottom:3px}
+.srow{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:8px}
+.srow .t1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.srow .t1 b{font-size:.92rem}
+.srow .t1 small{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
+.srow .t2{font-size:.78rem;color:var(--muted)}
+.srow .t3{font-size:.84rem;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.seg2 button{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px;font-weight:600;font-size:.86rem;min-height:44px}
+.seg2 button.on{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.hl{display:flex;flex-direction:column;gap:2px;background:var(--sage-soft);border-color:transparent}
+.hl span{font-size:.8rem;color:var(--sage-ink)}
+.hl b{font-size:1.7rem;color:var(--sage-ink);line-height:1.2}
+.hl small{font-size:.78rem;color:var(--muted)}
+.warn{background:var(--amber-soft);border:1px solid var(--amber);color:var(--amber-ink);border-radius:12px;padding:10px 12px;font-size:.82rem;margin-bottom:12px}
+.mcard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mcard .top b{color:var(--head-ink)}
+.mcard .top small{color:var(--muted);font-size:.76rem}
+.mcard .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.mcard .row3 div{display:flex;flex-direction:column;min-width:0}
+.mcard .row3 span{font-size:.7rem;color:var(--muted)}
+.mcard .row3 b{font-size:.9rem;overflow-wrap:anywhere}
+.mcard .row3 .due{color:var(--rose)}
+.urow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.urow .l{min-width:0}
+.urow .l b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.urow .l small{color:var(--muted);font-size:.76rem}
+.rest{margin-top:10px}
+
+.lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60}
+.lock[hidden]{display:none}
+.lock-card{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.lock-card h1{color:var(--head-ink);font-size:1.3rem}
+#pinIn{text-align:center;letter-spacing:.5em;font-size:1.4rem}
+
+/* ---------- Bottom sheet ---------- */
+.overlay{position:fixed;inset:0;background:rgba(15,22,32,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.overlay[hidden]{display:none}
+.sheet{background:var(--surface);width:100%;max-width:480px;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;padding:16px 16px max(20px,env(safe-area-inset-bottom))}
+@media (min-width:560px){.overlay{align-items:center}.sheet{border-radius:16px}}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sheet-head h2{font-size:1.05rem;color:var(--head-ink)}
+.sheet-head p{font-size:.8rem;color:var(--muted)}
+.sheet-head .x{width:40px;height:40px;border-radius:10px;border:0;background:var(--head);color:var(--head-ink);flex:none}
+.panel{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.who{display:flex;align-items:center;gap:8px;font-size:1.1rem;flex-wrap:wrap}
+.chip{font-size:.7rem;padding:2px 9px;border-radius:20px;font-weight:600}
+.chip.recurring{background:var(--sage-soft);color:var(--sage-ink)}
+.chip.exception{background:var(--amber-soft);color:var(--amber-ink)}
+fieldset{border:0}
+legend,.lbl{font-size:.84rem;font-weight:600;color:var(--head-ink);margin-bottom:6px;display:block}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{border:1.5px solid var(--line);border-radius:12px;padding:12px 4px;text-align:center;font-size:.9rem;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center}
+.seg input:focus-visible+label{outline:2px solid var(--btn);outline-offset:2px}
+.seg input[value="yes"]:checked+label{background:var(--sage-soft);border-color:var(--btn);color:var(--sage-ink);font-weight:700}
+.seg input[value="no"]:checked+label{background:var(--rose-soft);border-color:var(--rose);color:var(--rose);font-weight:700}
+.seg input[value=""]:checked+label{background:var(--head);border-color:var(--muted);font-weight:700}
+.row{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:52px}
+.row input{width:24px;height:24px;accent-color:var(--btn);flex:none}
+input[type=text],input[type=search],input[type=password],input[type=date],textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--btn)}
+textarea{min-height:170px;resize:vertical;line-height:1.6}
+.hint{font-size:.8rem;color:var(--muted)}
+.btns{display:flex;flex-direction:column;gap:8px}
+.divider{height:1px;background:var(--line);margin:6px 0 8px}
+.toast{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:90vw;background:#2a312c;color:#fff;padding:10px 18px;border-radius:22px;font-size:.88rem;opacity:0;transform:translateY(20px);transition:all .25s;pointer-events:none;z-index:70}
+.toast.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
 <body>
 
-<!-- Install banner -->
-<div id="installBanner">
-  <span>Install this app on your home screen for quick access.</span>
-  <button id="installBtn">Install</button>
-  <button class="dismiss" id="dismissBanner">✕</button>
-</div>
-
-<header>
-  <div class="logo">
+<div class="lock" id="lock" hidden>
+  <div class="lock-card">
     <h1>Session Planner</h1>
-    <span id="sessionCount">—</span>
-  </div>
-  <div class="week-nav">
-    <button id="prevWeek">‹</button>
-    <div class="week-label" id="weekLabel"></div>
-    <button id="nextWeek">›</button>
-  </div>
-</header>
-
-<div class="actions">
-  <button class="btn btn-today" id="todayBtn">Today</button>
-  <button class="btn btn-clear" id="clearBtn">Clear Week</button>
-</div>
-
-<div class="grid-wrapper">
-  <div class="grid" id="grid"></div>
-</div>
-
-<div class="legend">
-  <div class="legend-item"><div class="legend-dot dot-today"></div>Today</div>
-  <div class="legend-item"><div class="legend-dot dot-recurring"></div>Recurring</div>
-  <div class="legend-item"><div class="legend-dot dot-exception"></div>This week only</div>
-</div>
-
-<div class="overlay" id="overlay">
-  <div class="modal" id="modal">
-    <h2 id="modalTitle">Edit Session</h2>
-    <div class="modal-sub" id="modalSub"></div>
-    <input type="text" id="modalInput" placeholder="Client name…" maxlength="40"/>
-    <div class="modal-actions" id="modalActions"></div>
+    <p class="hint">Enter your PIN to open</p>
+    <input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" aria-label="PIN">
+    <button class="b primary wide" id="unlockBtn">Unlock</button>
+    <p class="hint" id="lockMsg" role="alert"></p>
+    <button class="b ghost small" id="forgotBtn" type="button">Forgot PIN?</button>
+    <div class="panel" id="forgotBox" hidden>
+      <p class="hint">A forgotten PIN cannot be recovered. You can erase this device's app data and start over. If you have a backup file, restore it afterward.</p>
+      <button class="b danger wide" id="eraseBtn" type="button">Erase all data and unlock</button>
+    </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div id="app">
+  <div class="install" id="install" hidden>
+    <span>Install this app on your home screen for quick access.</span>
+    <button class="b small" id="installBtn">Install</button>
+    <button class="x" id="installX" aria-label="Dismiss">✕</button>
+  </div>
+  <div class="install" id="backupBanner" hidden>
+    <span>Your data lives only on this device. Make a backup.</span>
+    <button class="b small" id="bbNow">Back up</button>
+    <button class="x" id="bbX" aria-label="Remind me later">✕</button>
+  </div>
+
+  <main class="view" id="vSchedule">
+    <header>
+      <div class="title">
+        <h1>Session Planner</h1>
+        <p id="count">—</p>
+      </div>
+      <div class="week-nav">
+        <button class="nb" id="prevWeek" aria-label="Previous week">‹</button>
+        <div class="week-label"><b id="weekMain"></b><span id="weekSub"></span></div>
+        <button class="nb" id="nextWeek" aria-label="Next week">›</button>
+      </div>
+    </header>
+    <div class="bar"><button class="b ghost" id="todayBtn">Today</button></div>
+
+    <nav class="strip" id="strip" aria-label="Days of the week"></nav>
+    <section class="day-view" id="dayView">
+      <div class="day-head">
+        <h2 id="dayName"></h2>
+        <p id="dayDates"></p>
+        <p class="hint tip">Swipe left or right to change day</p>
+      </div>
+      <div id="dayList"></div>
+    </section>
+
+    <section class="week-view">
+      <div class="wrap"><div class="grid" id="grid"></div></div>
+      <div class="legend">
+        <span><i class="sw rec"></i>Weekly schedule</span>
+        <span><i class="sw exc"></i>This week only</span>
+        <span><i class="sw td"></i>Today</span>
+        <span><i class="mk ok">✓</i>Held</span>
+        <span><i class="mk no">✕</i>Not held</span>
+        <span><i class="mk paid">●</i>Paid</span>
+        <span><i class="mk due">○</i>Held, unpaid</span>
+        <span><i class="mk note">✎</i>Has notes</span>
+      </div>
+    </section>
+  </main>
+
+  <main class="view" id="vClients" hidden></main>
+  <main class="view" id="vClient" hidden></main>
+  <main class="view" id="vPay" hidden></main>
+  <main class="view" id="vSettings" hidden></main>
+
+  <nav class="tabs" id="tabs" aria-label="Main">
+    <button data-v="schedule" class="on">Schedule</button>
+    <button data-v="clients">Clients</button>
+    <button data-v="pay">Payments</button>
+    <button data-v="settings">Settings</button>
+  </nav>
+</div>
+
+<div class="overlay" id="ov" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="sheet-head">
+      <div><h2 id="mTitle"></h2><p id="mSub"></p></div>
+      <button class="x" id="mClose" aria-label="Close">✕</button>
+    </div>
+    <div id="mBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script id="logic">
+// ===================== App logic (no page dependencies) =====================
+const DAYS=['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'];
+const DAYS_SHORT=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
+const MONTHS_SH=['Farvardin','Ordibehesht','Khordad','Tir','Mordad','Shahrivar','Mehr','Aban','Azar','Dey','Bahman','Esfand'];
+const HOURS=Array.from({length:15},(_,i)=>8+i);   // 08:00 to 22:00 (last session ends 23:00)
+const SINCE_START='1970-01-01';
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseKey=k=>{const p=k.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);};
+const dayIdx=d=>(d.getDay()+1)%7;                  // Saturday=0 ... Friday=6
+
+function g2j(gy,gm,gd){
+  const t=[0,31,59,90,120,151,181,212,243,273,304,334];
+  const gy2=gm>2?gy+1:gy;
+  let days=355666+(365*gy)+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd+t[gm-1];
+  let jy=-1595+33*Math.floor(days/12053); days%=12053;
+  jy+=4*Math.floor(days/1461); days%=1461;
+  if(days>365){jy+=Math.floor((days-1)/365); days=(days-1)%365;}
+  const jm=days<186?1+Math.floor(days/31):7+Math.floor((days-186)/30);
+  const jd=1+(days<186?days%31:(days-186)%30);
+  return {y:jy,m:jm,d:jd};
+}
+const shamsi=d=>g2j(d.getFullYear(),d.getMonth()+1,d.getDate());
+const shamsiText=(d,withYear)=>{const s=shamsi(d);return s.d+' '+MONTHS_SH[s.m-1]+(withYear?' '+s.y:'');};
+const gShort=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const gFull=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function gRange(dates){
+  const a=dates[0],b=dates[6];
+  return a.getFullYear()===b.getFullYear()?gShort(a)+' – '+gFull(b):gFull(a)+' – '+gFull(b);
+}
+function shamsiRange(dates){
+  const a=shamsi(dates[0]),b=shamsi(dates[6]);
+  if(a.m===b.m&&a.y===b.y) return a.d+' – '+b.d+' '+MONTHS_SH[a.m-1]+' '+a.y;
+  return a.d+' '+MONTHS_SH[a.m-1]+' – '+b.d+' '+MONTHS_SH[b.m-1]+' '+b.y;
+}
+function weekDates(off){
+  const n=new Date();
+  const s=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+1)%7)+off*7);
+  return Array.from({length:7},(_,i)=>new Date(s.getFullYear(),s.getMonth(),s.getDate()+i));
+}
+
+// ---------- Storage (this device only) ----------
+const LS={
+  get(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+};
+// rules: weekly schedule. Per "weekday_hour", a list of changes with a start date: [{from:'2026-12-05',name:'Hamed'}]
+// exc:   one-date exception: {'2026-12-12_10':'Name'}
+// recs:  per-session record for one date: {'2026-12-05_10':{held,paid,note,name,fee?}}
+// fees:  price per client with start dates: {'Hamed':[{from:'1970-01-01',amount:500000},{from:'2027-03-21',amount:600000}]}
+let rules=LS.get('tp2_rules',{}), exc=LS.get('tp2_exc',{}), recs=LS.get('tp2_rec',{}), fees=LS.get('tp2_fees',{});
+let settings=Object.assign({currency:'Toman',monthMode:'shamsi'},LS.get('tp2_settings',{}));
+const save=()=>{LS.set('tp2_rules',rules);LS.set('tp2_exc',exc);LS.set('tp2_rec',recs);LS.set('tp2_fees',fees);LS.set('tp2_settings',settings);};
+
+function ruleName(d,h){
+  const list=rules[dayIdx(d)+'_'+h]; if(!list) return '';
+  const k=keyOf(d); let name='';
+  for(const r of list){ if(r.from<=k) name=r.name; else break; }
+  return name;
+}
+function slotInfo(d,h){
+  const e=exc[keyOf(d)+'_'+h];
+  if(e) return {name:e,type:'exception'};
+  const r=ruleName(d,h);
+  return r?{name:r,type:'recurring'}:{name:'',type:'empty'};
+}
+// Weekly schedule change: takes effect from date d onward only. Earlier dates are untouched.
+function setRule(d,h,name){
+  const key=dayIdx(d)+'_'+h, from=keyOf(d);
+  const list=(rules[key]||[]).filter(r=>r.from!==from);
+  list.push({from:from,name:name.trim()});
+  list.sort((a,b)=>a.from<b.from?-1:1);
+  while(list.length&&!list[0].name) list.shift();
+  if(list.length) rules[key]=list; else delete rules[key];
+  delete exc[from+'_'+h];
+  save();
+}
+function setExc(d,h,name){exc[keyOf(d)+'_'+h]=name.trim();save();}
+function clearExc(d,h){delete exc[keyOf(d)+'_'+h];save();}
+function getRec(d,h){return recs[keyOf(d)+'_'+h]||null;}
+function setRec(d,h,r){
+  const k=keyOf(d)+'_'+h, note=(r.note||'').trim(), hasFee=typeof r.fee==='number';
+  if(!r.held&&!r.paid&&!note&&!hasFee) delete recs[k];
+  else{
+    const o={held:r.held||'',paid:!!r.paid,note:note,name:r.name||''};
+    if(hasFee) o.fee=r.fee;
+    recs[k]=o;
+  }
+  save();
+}
+
+// ---------- Fees (price per client, changes apply from a date onward) ----------
+function feeFor(name,ds){
+  const list=fees[name]; if(!list) return null;
+  let a=null;
+  for(const f of list){ if(f.from<=ds) a=f.amount; else break; }
+  return a;
+}
+function setFee(name,from,amount){
+  const list=(fees[name]||[]).filter(f=>f.from!==from);
+  list.push({from:from,amount:amount});
+  list.sort((a,b)=>a.from<b.from?-1:1);
+  fees[name]=list; save();
+}
+function removeFee(name,from){
+  const list=(fees[name]||[]).filter(f=>f.from!==from);
+  if(list.length) fees[name]=list; else delete fees[name];
+  save();
+}
+function sessionFee(ds,r){
+  if(typeof r.fee==='number') return r.fee;
+  return r.name?feeFor(r.name,ds):null;
+}
+function parseAmount(s){
+  let t=String(s||'').trim();
+  t=t.replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-0x06F0)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-0x0660));
+  t=t.replace(/[,،٬\s]/g,'');
+  if(!/^\d+(\.\d+)?$/.test(t)) return null;
+  return Number(t);
+}
+function fmtMoney(n){ return Math.round(n).toLocaleString('en-US')+(settings.currency?' '+settings.currency:''); }
+
+// ---------- Clients ----------
+function clientNames(){
+  const set=new Set();
+  for(const k in rules) rules[k].forEach(r=>{if(r.name) set.add(r.name);});
+  for(const k in exc) if(exc[k]) set.add(exc[k]);
+  for(const k in recs) if(recs[k].name) set.add(recs[k].name);
+  for(const n in fees) set.add(n);
+  return Array.from(set);
+}
+function clientIsActive(name){
+  const today=keyOf(new Date());
+  for(const k in rules){const l=rules[k]; if(l.length&&l[l.length-1].name===name) return true;}
+  for(const k in exc){ if(exc[k]===name&&k.split('_')[0]>=today) return true; }
+  return false;
+}
+function clientRecords(name){      // newest first
+  return Object.keys(recs).filter(k=>recs[k].name===name).map(k=>{const p=k.split('_');return {ds:p[0],h:+p[1],r:recs[k]};})
+    .sort((a,b)=>a.ds<b.ds?1:a.ds>b.ds?-1:b.h-a.h);
+}
+function clientSummary(name){
+  const list=clientRecords(name);
+  let held=0,notHeld=0,unpaidCount=0,unpaidAmt=0,noFee=0;
+  list.forEach(it=>{
+    if(it.r.held==='yes') held++;
+    if(it.r.held==='no') notHeld++;
+    if((it.r.held==='yes'||it.r.paid)&&!it.r.paid){
+      unpaidCount++;
+      const f=sessionFee(it.ds,it.r);
+      if(f==null) noFee++; else unpaidAmt+=f;
+    }
+  });
+  return {records:list.length,held:held,notHeld:notHeld,unpaidCount:unpaidCount,unpaidAmt:unpaidAmt,noFee:noFee};
+}
+function renameClient(oldN,newN){
+  newN=(newN||'').trim();
+  if(!newN||newN===oldN) return 'empty';
+  if(clientNames().includes(newN)) return 'exists';
+  for(const k in rules) rules[k].forEach(r=>{if(r.name===oldN) r.name=newN;});
+  for(const k in exc) if(exc[k]===oldN) exc[k]=newN;
+  for(const k in recs) if(recs[k].name===oldN) recs[k].name=newN;
+  if(fees[oldN]){fees[newN]=fees[oldN];delete fees[oldN];}
+  save(); return 'ok';
+}
+
+// ---------- Payments ----------
+function monthInfo(d,mode){
+  if(mode==='gregorian'){
+    return {key:d.getFullYear()+'-'+pad(d.getMonth()+1),label:d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
+  }
+  const s=shamsi(d);
+  return {key:s.y+'-'+pad(s.m),label:MONTHS_SH[s.m-1]+' '+s.y};
+}
+function paymentStats(mode){
+  const months={}, unpaid=[]; let noFee=0, totalUnpaid=0, billable=0;
+  for(const k in recs){
+    const r=recs[k];
+    if(!(r.held==='yes'||r.paid)) continue;
+    billable++;
+    const p=k.split('_'), ds=p[0], h=+p[1];
+    const fee=sessionFee(ds,r); if(fee==null) noFee++;
+    const amt=fee==null?0:fee;
+    const mi=monthInfo(parseKey(ds),mode);
+    const m=months[mi.key]||(months[mi.key]={key:mi.key,label:mi.label,count:0,earned:0,paid:0,unpaid:0});
+    m.count++; m.earned+=amt;
+    if(r.paid) m.paid+=amt; else { m.unpaid+=amt; totalUnpaid+=amt; unpaid.push({ds:ds,h:h,name:r.name,fee:fee,k:k}); }
+  }
+  unpaid.sort((a,b)=>a.ds<b.ds?-1:a.ds>b.ds?1:a.h-b.h);   // oldest first
+  const list=Object.keys(months).sort().reverse().map(k=>months[k]);
+  return {months:list,unpaid:unpaid,totalUnpaid:totalUnpaid,noFee:noFee,billable:billable};
+}
+
+// ---------- Backup & restore ----------
+function buildBackup(){
+  return {app:'session-planner',version:3,exportedAt:new Date().toISOString(),data:{rules:rules,exc:exc,recs:recs,fees:fees,settings:settings}};
+}
+const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+function validateBackup(obj){
+  if(!isObj(obj)||obj.app!=='session-planner'||!isObj(obj.data)) return null;
+  const d=obj.data;
+  if(!isObj(d.rules)||!isObj(d.exc)||!isObj(d.recs)||!isObj(d.fees)) return null;
+  for(const k in d.rules){
+    if(!Array.isArray(d.rules[k])) return null;
+    for(const r of d.rules[k]) if(!isObj(r)||typeof r.from!=='string'||typeof r.name!=='string') return null;
+  }
+  for(const k in d.exc) if(typeof d.exc[k]!=='string') return null;
+  for(const k in d.recs) if(!isObj(d.recs[k])) return null;
+  for(const k in d.fees){
+    if(!Array.isArray(d.fees[k])) return null;
+    for(const f of d.fees[k]) if(!isObj(f)||typeof f.from!=='string'||typeof f.amount!=='number') return null;
+  }
+  const names=new Set();
+  for(const k in d.rules) d.rules[k].forEach(r=>{if(r.name) names.add(r.name);});
+  for(const k in d.exc) if(d.exc[k]) names.add(d.exc[k]);
+  for(const k in d.recs) if(d.recs[k].name) names.add(d.recs[k].name);
+  for(const n in d.fees) names.add(n);
+  return {exportedAt:obj.exportedAt||'',clients:names.size,records:Object.keys(d.recs).length};
+}
+function applyBackup(obj){
+  rules=obj.data.rules; exc=obj.data.exc; recs=obj.data.recs; fees=obj.data.fees;
+  settings=Object.assign({currency:'Toman',monthMode:'shamsi'},isObj(obj.data.settings)?obj.data.settings:{});
+  save();
+}
+function needsBackup(){
+  const has=Object.keys(recs).length>0||Object.keys(rules).length>0;
+  if(!has) return false;
+  const last=LS.get('tp2_lastbackup',0), snooze=LS.get('tp2_backup_snooze',0), now=Date.now();
+  if(now<snooze) return false;
+  return !last||now-last>30*86400000;
+}
+
+// ---------- PIN ----------
+async function hashPin(pin,salt){
+  const s=salt+':'+pin;
+  try{
+    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }catch(e){
+    let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0;
+    return 'f'+(h>>>0).toString(16);
+  }
+}
+
+// One-time import of data from the very first version
+function migrateOld(){
+  if(LS.get('tp2_migrated',0)) return;
+  const start=keyOf(weekDates(0)[0]);
+  const dowMap={SAT:0,SUN:1,MON:2,TUE:3,WED:4,THU:5,FRI:6};
+  const shift=new Date().getTimezoneOffset()<0?1:0;   // the first version wrote dates in UTC
+  let touched=false;
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i); let m;
+      if((m=/^therapy_rec_([A-Z]{3})_(\d+)$/.exec(k))){
+        const name=(localStorage.getItem(k)||'').trim(), idx=dowMap[m[1]];
+        if(name&&idx!==undefined){const key=idx+'_'+m[2];(rules[key]=rules[key]||[]).push({from:start,name:name});touched=true;}
+      }else if((m=/^therapy_exc_(\d{4}-\d\d-\d\d)_(\d+)$/.exec(k))){
+        const name=(localStorage.getItem(k)||'').trim();
+        if(name){const d=parseKey(m[1]);d.setDate(d.getDate()+shift);exc[keyOf(d)+'_'+m[2]]=name;touched=true;}
+      }
+    }
+  }catch(e){}
+  if(touched) save();
+  LS.set('tp2_migrated',1);
+}
+
+// ---------- Export notes ----------
+function buildExport(only){
+  const items=[];
+  for(const k in recs){
+    const r=recs[k], p=k.split('_'), note=(r.note||'').trim();
+    if(only&&r.name!==only) continue;
+    if(!note&&!r.held&&!r.paid) continue;
+    items.push({ds:p[0],h:+p[1],r:r,note:note});
+  }
+  items.sort((a,b)=>a.ds<b.ds?-1:a.ds>b.ds?1:a.h-b.h);
+  const groups={};
+  items.forEach(it=>{const n=it.r.name||'(No name)';(groups[n]=groups[n]||[]).push(it);});
+  const names=Object.keys(groups).sort((a,b)=>a.localeCompare(b));
+  const now=new Date();
+  const out=['Session Notes','Exported: '+gFull(now)+' ('+shamsiText(now,true)+')','================================',''];
+  let notes=0;
+  names.forEach(n=>{
+    const list=groups[n];
+    const held=list.filter(x=>x.r.held==='yes').length;
+    const notHeld=list.filter(x=>x.r.held==='no').length;
+    const paid=list.filter(x=>x.r.paid).length;
+    const dueList=list.filter(x=>x.r.held==='yes'&&!x.r.paid);
+    let dueAmt=0, anyFee=false;
+    dueList.forEach(x=>{const f=sessionFee(x.ds,x.r); if(f!=null){dueAmt+=f;anyFee=true;}});
+    out.push('Client: '+n);
+    out.push('Held: '+held+' | Not held: '+notHeld+' | Paid: '+paid+' | Held but unpaid: '+dueList.length+(anyFee?' ('+fmtMoney(dueAmt)+')':''));
+    out.push('--------------------------------','');
+    list.forEach(it=>{
+      const d=parseKey(it.ds);
+      if(it.note) notes++;
+      out.push('['+it.ds+' ('+shamsiText(d,true)+') - '+DAYS[dayIdx(d)]+' '+pad(it.h)+':00]');
+      const heldTxt=it.r.held==='yes'?'Held':it.r.held==='no'?'Not held':'Not set';
+      const fee=sessionFee(it.ds,it.r);
+      out.push('Session: '+heldTxt+' | Payment: '+(it.r.paid?'Paid':'Unpaid')+(fee!=null?' | Fee: '+fmtMoney(fee):''));
+      out.push(it.note||'(No notes)','');
+    });
+    out.push('');
+  });
+  if(!names.length) out.push('No sessions recorded yet.');
+  const s=shamsi(now);
+  return {text:out.join('\n'),notes:notes,clients:names.length,records:items.length,
+          fileName:(only?'client-notes-':'session-notes-')+s.y+'-'+pad(s.m)+'-'+pad(s.d)+'.txt'};
+}
+function wipeAll(){
+  rules={};exc={};recs={};fees={};save();
+  try{
+    const del=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^therapy_(rec|exc)_/.test(k))del.push(k);}
+    del.forEach(k=>localStorage.removeItem(k));
+    localStorage.removeItem('tp2_pin');
+  }catch(e){}
+}
+</script>
 
 <script>
-// ── Service Worker (inline) ───────────────────────────────────────────────────
-const SW_SRC = `
-const CACHE='session-planner-v1';
-self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll([location.pathname||'/'])));
-  self.skipWaiting();
-});
-self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
-  self.clients.claim();
-});
-self.addEventListener('fetch',e=>{
-  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{
-    if(res.status===200){const c=res.clone();caches.open(CACHE).then(cache=>cache.put(e.request,c));}
-    return res;
-  }).catch(()=>caches.match(e.request))));
-});
-`;
+// ===================== User interface =====================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let curView='schedule', curClient='', weekOffset=0, selDay=dayIdx(new Date()), toastTimer, payAll=false;
+const VIEW_IDS={schedule:'vSchedule',clients:'vClients',client:'vClient',pay:'vPay',settings:'vSettings'};
 
-if('serviceWorker' in navigator) {
-  const blob = new Blob([SW_SRC], {type:'application/javascript'});
-  const swUrl = URL.createObjectURL(blob);
-  navigator.serviceWorker.register(swUrl).catch(()=>{});
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+}
+function showView(v){
+  curView=v;
+  Object.keys(VIEW_IDS).forEach(n=>{$(VIEW_IDS[n]).hidden=(n!==v);});
+  const tab=v==='client'?'clients':v;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+  if(v!=='schedule') $('backupBanner').hidden=true;
+  refresh();
+  window.scrollTo({top:0});
+}
+function refresh(){
+  ({schedule:renderSchedule,clients:renderClients,client:renderClient,pay:renderPay,settings:renderSettings})[curView]();
+}
+function openClient(name){curClient=name;showView('client');}
+
+// ---------- Schedule ----------
+function marksHtml(r){
+  const m=[];
+  if(r.held==='yes') m.push('<i class="mk ok">✓</i>');
+  if(r.held==='no') m.push('<i class="mk no">✕</i>');
+  if(r.paid) m.push('<i class="mk paid">●</i>');
+  else if(r.held==='yes') m.push('<i class="mk due">○</i>');
+  if(r.note) m.push('<i class="mk note">✎</i>');
+  return m.join('');
+}
+function chipsHtml(r){
+  const c=[];
+  if(r.held==='yes') c.push('<span class="c ok">✓ Held</span>');
+  if(r.held==='no') c.push('<span class="c no">✕ Not held</span>');
+  if(r.paid) c.push('<span class="c paid">Paid</span>');
+  else if(r.held==='yes') c.push('<span class="c due">Unpaid</span>');
+  if(r.note) c.push('<span class="c">Notes</span>');
+  return c.join('');
 }
 
-// ── PWA Install prompt ────────────────────────────────────────────────────────
-let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  deferredPrompt = e;
-  if(!localStorage.getItem('installDismissed')) {
-    document.getElementById('installBanner').classList.add('visible');
-  }
-});
-document.getElementById('installBtn').onclick = async () => {
-  if(!deferredPrompt) return;
-  deferredPrompt.prompt();
-  const {outcome} = await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  document.getElementById('installBanner').classList.remove('visible');
-  if(outcome==='accepted') showToast('App installed!');
-};
-document.getElementById('dismissBanner').onclick = () => {
-  document.getElementById('installBanner').classList.remove('visible');
-  localStorage.setItem('installDismissed','1');
-};
+function renderSchedule(){
+  $('backupBanner').hidden=!needsBackup();
+  const dates=weekDates(weekOffset), todayKey=keyOf(new Date());
+  $('weekMain').textContent=gRange(dates);
+  $('weekSub').textContent=shamsiRange(dates);
 
-// ── Shamsi conversion ─────────────────────────────────────────────────────────
-const SHAMSI_MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
-const FA_DIGITS=['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
-function toFaNum(n){return String(n).split('').map(d=>FA_DIGITS[+d]||d).join('')}
-function gregorianToShamsi(gy,gm,gd){
-  const g_d=[0,31,(gy%4===0&&gy%100!==0)||gy%400===0?29:28,31,30,31,30,31,31,30,31,30,31];
-  let jy=gy<=1600?0:979;
-  gy-=gy<=1600?621:1600;
-  let gy2=gm>2?gy+1:gy;
-  let days=(365*gy2)+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)-80
-    +gd+[0,31,59,90,120,151,181,212,243,273,304,334][gm-1];
-  jy+=33*Math.floor(days/12053);days%=12053;
-  jy+=4*Math.floor(days/1461);days%=1461;
-  if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365;}
-  let jm=days<186?1+Math.floor(days/31):7+Math.floor((days-186)/30);
-  let jd=1+(days<186?days%31:(days-186)%30);
-  return{y:jy,m:jm,d:jd};
-}
-function shamsiLabel(date){
-  const s=gregorianToShamsi(date.getFullYear(),date.getMonth()+1,date.getDate());
-  return`${toFaNum(s.d)} ${SHAMSI_MONTHS[s.m-1]}`;
-}
-function shamsiWeekRange(dates){
-  const s0=gregorianToShamsi(dates[0].getFullYear(),dates[0].getMonth()+1,dates[0].getDate());
-  const s1=gregorianToShamsi(dates[6].getFullYear(),dates[6].getMonth()+1,dates[6].getDate());
-  return`${toFaNum(s0.d)} ${SHAMSI_MONTHS[s0.m-1]} – ${toFaNum(s1.d)} ${SHAMSI_MONTHS[s1.m-1]}`;
-}
-
-// ── Storage ───────────────────────────────────────────────────────────────────
-function recKey(date,h){const dow=['SUN','MON','TUE','WED','THU','FRI','SAT'][date.getDay()];return`therapy_rec_${dow}_${h}`}
-function excKey(date,h){return`therapy_exc_${date.toISOString().slice(0,10)}_${h}`}
-function getRec(date,h){return localStorage.getItem(recKey(date,h))||''}
-function setRec(date,h,v){v.trim()?localStorage.setItem(recKey(date,h),v.trim()):localStorage.removeItem(recKey(date,h))}
-function getExc(date,h){return localStorage.getItem(excKey(date,h))}
-function setExc(date,h,v){localStorage.setItem(excKey(date,h),v.trim())}
-function clearExc(date,h){localStorage.removeItem(excKey(date,h))}
-function cellInfo(date,h){
-  const exc=getExc(date,h);
-  if(exc!==null) return{name:exc,type:exc?'exception':'blocked'};
-  const rec=getRec(date,h);
-  if(rec) return{name:rec,type:'recurring'};
-  return{name:'',type:'empty'};
-}
-
-// ── Week helpers ──────────────────────────────────────────────────────────────
-let weekOffset=0;
-const DAYS=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
-const DAYS_FA=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه'];
-const HOURS=Array.from({length:15},(_,i)=>8+i);
-
-function getWeekDates(off){
-  const now=new Date(),dow=now.getDay();
-  const sat=new Date(now);
-  sat.setDate(now.getDate()-((dow+1)%7)+off*7);
-  sat.setHours(0,0,0,0);
-  return Array.from({length:7},(_,i)=>{const d=new Date(sat);d.setDate(sat.getDate()+i);return d});
-}
-function isToday(d){const t=new Date();return d.getDate()===t.getDate()&&d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear()}
-function fmtGDate(d){return`${d.getDate()} ${d.toLocaleString('en',{month:'short'})}`}
-function countSessions(dates){return dates.reduce((s,d)=>s+HOURS.filter(h=>cellInfo(d,h).name).length,0)}
-
-// ── Build Grid ────────────────────────────────────────────────────────────────
-function buildGrid(){
-  const grid=document.getElementById('grid');
-  grid.innerHTML='';
-  const dates=getWeekDates(weekOffset);
-  const wl=document.getElementById('weekLabel');
-  wl.innerHTML=`<span>${fmtGDate(dates[0])} – ${fmtGDate(dates[6])}</span><br><span style="font-weight:500;color:var(--muted);direction:rtl">${shamsiWeekRange(dates)}</span>`;
-  const cnt=countSessions(dates);
-  document.getElementById('sessionCount').textContent=cnt===0?'No sessions this week':`${cnt} session${cnt!==1?'s':''} this week`;
-
-  const corner=document.createElement('div');
-  corner.className='grid-header';
-  corner.style.cssText='background:var(--time-col);border-right:1px solid var(--border)';
-  grid.appendChild(corner);
-
+  let total=0, due=0; const busy=[];
   dates.forEach((d,i)=>{
-    const h=document.createElement('div');
-    h.className='grid-header'+(isToday(d)?' today-hdr':'');
-    h.innerHTML=`<span class="g-day">${DAYS_FA[i]}</span><span class="g-date">${d.getDate()}</span><span class="sh-date">${shamsiLabel(d)}</span>`;
-    grid.appendChild(h);
+    busy[i]=0;
+    HOURS.forEach(h=>{
+      const info=slotInfo(d,h); if(!info.name) return;
+      total++; busy[i]++;
+      const r=getRec(d,h)||{}; if(r.held==='yes'&&!r.paid) due++;
+    });
   });
+  $('count').textContent=total?total+(total===1?' session':' sessions')+' this week'+(due?' · '+due+' unpaid':''):'No sessions this week';
 
-  HOURS.forEach(hour=>{
-    const tl=document.createElement('div');
-    tl.className='time-label';
-    tl.textContent=`${String(hour).padStart(2,'0')}:00`;
-    grid.appendChild(tl);
+  const g=['<div class="gh corner"></div>'];
+  dates.forEach((d,i)=>{
+    g.push('<div class="gh'+(keyOf(d)===todayKey?' today':'')+'"><span class="dn">'+DAYS_SHORT[i]+'</span><span class="dd">'+d.getDate()+'</span><span class="dm">'+d.toLocaleDateString('en-GB',{month:'short'})+'</span><span class="dg">'+esc(shamsiText(d))+'</span></div>');
+  });
+  HOURS.forEach(h=>{
+    g.push('<div class="tl">'+pad(h)+':00</div>');
     dates.forEach(d=>{
-      const info=cellInfo(d,hour);
-      const cell=document.createElement('div');
-      const today=isToday(d);
-      cell.className='cell'+(today?' today-col':'')+(info.type==='recurring'?' is-recurring':info.type==='exception'?' is-exception':'');
+      const info=slotInfo(d,h), r=getRec(d,h)||{};
+      let cls='cell', inner='<span class="plus">+</span>';
+      if(keyOf(d)===todayKey) cls+=' today';
       if(info.name){
-        cell.innerHTML=`<div class="cell-inner"><div class="cell-name">${info.name}</div><div class="cell-tag">${info.type==='exception'?'this week':'recurring'}</div></div>`;
-      } else {
-        cell.innerHTML=`<span class="cell-empty">+ add</span>`;
+        cls+=info.type==='exception'?' exc':' rec';
+        inner='<span class="nm">'+esc(info.name)+'</span>'+(info.type==='exception'?'<span class="tag">This week only</span>':'')+'<span class="marks">'+marksHtml(r)+'</span>';
       }
-      cell.addEventListener('click',()=>openModal(d,hour,info));
-      grid.appendChild(cell);
+      g.push('<button class="'+cls+'" data-d="'+keyOf(d)+'" data-h="'+h+'" aria-label="'+esc(info.name||'Empty')+', '+pad(h)+':00">'+inner+'</button>');
     });
   });
+  $('grid').innerHTML=g.join('');
+
+  $('strip').innerHTML=dates.map((d,i)=>{
+    const cls='dtab'+(i===selDay?' sel':'')+(keyOf(d)===todayKey?' today':'');
+    return '<button class="'+cls+'" data-i="'+i+'" aria-label="'+DAYS[i]+' '+gShort(d)+'"'+(i===selDay?' aria-current="true"':'')+'><span class="s">'+DAYS_SHORT[i]+'</span><span class="n">'+d.getDate()+'</span><span class="p">'+shamsi(d).d+'</span>'+(busy[i]?'<i class="dot"></i>':'')+'</button>';
+  }).join('');
+
+  const day=dates[selDay];
+  $('dayName').textContent=DAYS[selDay]+(keyOf(day)===todayKey?' · Today':'');
+  $('dayDates').textContent=gFull(day)+' · '+shamsiText(day,true)+(busy[selDay]?' · '+busy[selDay]+(busy[selDay]===1?' session':' sessions'):'');
+  $('dayList').innerHTML=HOURS.map(h=>{
+    const info=slotInfo(day,h), r=getRec(day,h)||{};
+    let cls='slot', inner='<span class="add">+ Add client</span>';
+    if(info.name){
+      cls+=info.type==='exception'?' exc':' rec';
+      inner='<span class="nm">'+esc(info.name)+'</span>'+(info.type==='exception'?'<span class="sub">This week only</span>':'')+(marksHtml(r)?'<span class="chips">'+chipsHtml(r)+'</span>':'');
+    }
+    return '<div class="drow" data-h="'+h+'"><span class="dt">'+pad(h)+':00</span><button class="'+cls+'" data-d="'+keyOf(day)+'" data-h="'+h+'">'+inner+'</button></div>';
+  }).join('');
+}
+function moveDay(delta){
+  selDay+=delta;
+  if(selDay>6){selDay=0;weekOffset++;}
+  if(selDay<0){selDay=6;weekOffset--;}
+  renderSchedule();
+  window.scrollTo({top:0});
+}
+function scrollToNow(){
+  if($('dayView').offsetParent===null) return;          // hidden on wide screens
+  const now=new Date();
+  if(keyOf(now)!==keyOf(weekDates(weekOffset)[selDay])) return;
+  const h=Math.min(22,Math.max(8,now.getHours()));
+  const row=document.querySelector('#dayList .drow[data-h="'+h+'"]');
+  if(row) row.scrollIntoView({block:'center'});
 }
 
-// ── Modal ─────────────────────────────────────────────────────────────────────
-function openModal(date,hour,info){
-  const overlay=document.getElementById('overlay');
-  const input=document.getElementById('modalInput');
-  const title=document.getElementById('modalTitle');
-  const sub=document.getElementById('modalSub');
-  const actions=document.getElementById('modalActions');
-  const dayName=DAYS_FA[((date.getDay()+1)%7)];
-  const sh=gregorianToShamsi(date.getFullYear(),date.getMonth()+1,date.getDate());
-  title.textContent=`${dayName} ${String(hour).padStart(2,'0')}:00`;
-  sub.textContent=`${toFaNum(sh.d)} ${SHAMSI_MONTHS[sh.m-1]} · ${fmtGDate(date)}`;
-  input.value=info.name||'';
-  actions.innerHTML='';
+// ---------- Bottom sheet ----------
+function showSheet(){ $('ov').hidden=false; document.body.style.overflow='hidden'; }
+function closeSheet(){ $('ov').hidden=true; document.body.style.overflow=''; }
+function finish(msg){ closeSheet(); refresh(); if(msg) toast(msg); }
 
-  function close(){overlay.classList.remove('open')}
-  function addBtn(label,cls,fn){
-    const b=document.createElement('button');
-    b.className=`mbtn ${cls}`;b.textContent=label;
-    b.addEventListener('click',()=>{close();fn();});
-    actions.appendChild(b);
-  }
-  function addDivider(){const d=document.createElement('div');d.className='modal-divider';actions.appendChild(d);}
+function armed(btn,armedLabel,fn){
+  let on=false, timer;
+  const label=btn.textContent;
+  btn.onclick=()=>{
+    if(!on){ on=true; btn.classList.add('armed'); btn.textContent=armedLabel;
+      timer=setTimeout(()=>{on=false;btn.classList.remove('armed');btn.textContent=label;},4000); return; }
+    clearTimeout(timer); fn();
+  };
+}
+function mk(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 
-  if(info.type==='empty'){
-    addBtn('Save as recurring ↻','mbtn-recurring',()=>{
-      const v=input.value;if(!v.trim()){showToast('Enter a name first');openModal(date,hour,info);return;}
-      setRec(date,hour,v);clearExc(date,hour);buildGrid();showToast('Saved as recurring');
-    });
-    addBtn('Save for this week only','mbtn-exception',()=>{
-      const v=input.value;if(!v.trim()){showToast('Enter a name first');openModal(date,hour,info);return;}
-      setExc(date,hour,v);buildGrid();showToast('Saved as one-week exception');
-    });
-  } else if(info.type==='recurring'){
-    addBtn('Update recurring ↻','mbtn-recurring',()=>{
-      const v=input.value;if(!v.trim()){showToast('Enter a name first');openModal(date,hour,info);return;}
-      setRec(date,hour,v);clearExc(date,hour);buildGrid();showToast('Recurring updated');
-    });
-    addBtn('Override this week only','mbtn-exception',()=>{
-      const v=input.value;if(!v.trim()){showToast('Enter a name first');openModal(date,hour,info);return;}
-      setExc(date,hour,v);buildGrid();showToast('Exception saved for this week');
-    });
-    addDivider();
-    addBtn('Remove permanently','mbtn-delete',()=>{
-      localStorage.removeItem(recKey(date,hour));clearExc(date,hour);buildGrid();showToast('Removed permanently');
-    });
-  } else if(info.type==='exception'){
-    addBtn('Update this week','mbtn-exception',()=>{
-      const v=input.value;if(!v.trim()){showToast('Enter a name first');openModal(date,hour,info);return;}
-      setExc(date,hour,v);buildGrid();showToast('Exception updated');
-    });
-    addBtn('Restore recurring','mbtn-recurring',()=>{
-      clearExc(date,hour);buildGrid();showToast('Restored to recurring');
-    });
-    addDivider();
-    addBtn('Remove permanently','mbtn-delete',()=>{
-      localStorage.removeItem(recKey(date,hour));clearExc(date,hour);buildGrid();showToast('Removed permanently');
-    });
+function openSession(d,h){
+  const info=slotInfo(d,h);
+  $('mTitle').textContent=DAYS[dayIdx(d)]+', '+pad(h)+':00';
+  $('mSub').textContent=gFull(d)+' · '+shamsiText(d,true);
+  const body=$('mBody'); body.innerHTML='';
+  if(info.name){
+    body.appendChild(sessionPanel(d,h,info));
+    const sch=schedulePanel(d,h,info); sch.hidden=true;
+    const tog=mk('button','b ghost wide','Change schedule for this slot'); tog.style.marginBottom='12px';
+    tog.onclick=()=>{ sch.hidden=!sch.hidden; if(!sch.hidden){ sch.scrollIntoView({block:'nearest'}); } };
+    body.append(tog,sch);
+  }else{
+    body.appendChild(schedulePanel(d,h,info));
   }
-  addDivider();
-  addBtn('Cancel','mbtn-cancel',()=>{});
-  overlay.classList.add('open');
-  setTimeout(()=>input.focus(),200);
-  overlay.onclick=e=>{if(e.target===overlay)close()};
-  input.onkeydown=e=>{if(e.key==='Escape')close()};
+  showSheet();
+  if(!info.name) setTimeout(()=>{const i=$('cname'); if(i) i.focus();},120);
+}
+// Edit one recorded session (from Clients or Payments), independent of today's schedule
+function openRecord(ds,h,name){
+  const d=parseKey(ds);
+  $('mTitle').textContent=name;
+  $('mSub').textContent=DAYS[dayIdx(d)]+' '+pad(h)+':00 · '+gFull(d)+' · '+shamsiText(d,true);
+  const body=$('mBody'); body.innerHTML='';
+  body.appendChild(sessionPanel(d,h,{name:name,type:'none'}));
+  showSheet();
 }
 
-// ── Controls ──────────────────────────────────────────────────────────────────
-document.getElementById('prevWeek').onclick=()=>{weekOffset--;buildGrid()};
-document.getElementById('nextWeek').onclick=()=>{weekOffset++;buildGrid()};
-document.getElementById('todayBtn').onclick=()=>{weekOffset=0;buildGrid()};
-document.getElementById('clearBtn').onclick=()=>{
-  const dates=getWeekDates(weekOffset);
-  let cleared=0;
-  dates.forEach(d=>HOURS.forEach(h=>{if(getExc(d,h)!==null){clearExc(d,h);cleared++;}}));
-  dates.forEach(d=>HOURS.forEach(h=>{localStorage.removeItem(recKey(d,h));}));
-  showToast('Week fully cleared');
-  buildGrid();
+function sessionPanel(d,h,info){
+  const r=getRec(d,h)||{held:'',paid:false,note:''};
+  const ds=keyOf(d), defFee=info.name?feeFor(info.name,ds):null;
+  const w=mk('div','panel');
+  w.innerHTML=
+    (info.type==='none'?'':'<div class="who"><span class="chip '+info.type+'">'+(info.type==='exception'?'This week only':'Weekly')+'</span><strong>'+esc(info.name)+'</strong></div>')+
+    '<fieldset><legend>Was the session held?</legend><div class="seg">'+
+      '<input type="radio" name="held" id="hy" value="yes"><label for="hy">Held</label>'+
+      '<input type="radio" name="held" id="hn" value="no"><label for="hn">Not held</label>'+
+      '<input type="radio" name="held" id="hu" value=""><label for="hu">Not set</label>'+
+    '</div></fieldset>'+
+    '<label class="row" for="paid"><input type="checkbox" id="paid"><span>Fee for this session is paid</span></label>'+
+    '<div><label class="lbl" for="sfee">Fee for this session (optional)</label><input id="sfee" type="text" inputmode="decimal" autocomplete="off"></div>'+
+    '<div><label class="lbl" for="note">Session notes</label><textarea id="note" dir="auto" placeholder="Write notes for this session…"></textarea></div>'+
+    '<button class="b primary wide" id="saveRec">Save</button>';
+  w.querySelector('input[name="held"][value="'+(r.held||'')+'"]').checked=true;
+  w.querySelector('#paid').checked=!!r.paid;
+  w.querySelector('#note').value=r.note||'';
+  const sf=w.querySelector('#sfee');
+  sf.placeholder=defFee!=null?'Default: '+fmtMoney(defFee):'No fee set for this client';
+  if(typeof r.fee==='number') sf.value=String(r.fee);
+  w.querySelector('#saveRec').onclick=()=>{
+    const sel=w.querySelector('input[name="held"]:checked');
+    let fee;
+    if(sf.value.trim()){ fee=parseAmount(sf.value); if(fee===null){toast('Fee must be a number');sf.focus();return;} }
+    setRec(d,h,{held:sel?sel.value:'',paid:w.querySelector('#paid').checked,note:w.querySelector('#note').value,name:info.name,fee:fee});
+    finish('Saved');
+  };
+  return w;
+}
+
+function schedulePanel(d,h,info){
+  const w=mk('div','panel');
+  w.innerHTML=
+    '<div><label class="lbl" for="cname">Client name</label><input id="cname" type="text" maxlength="40" dir="auto" autocomplete="off"></div>'+
+    '<p class="hint">Schedule changes apply from <b>'+esc(gFull(d))+'</b> onward. Earlier weeks stay as they were.</p>'+
+    '<div class="btns"></div>';
+  const input=w.querySelector('#cname'); input.value=info.name;
+  const box=w.querySelector('.btns');
+  const need=()=>{const v=input.value.trim(); if(!v){toast('Enter a name first');input.focus();return null;} return v;};
+  const add=(label,cls,fn)=>{const b=mk('button','b wide '+cls,label);b.onclick=fn;box.appendChild(b);return b;};
+
+  add(info.type==='empty'?'Save, repeat weekly from this date':'Apply from this date onward','primary',()=>{
+    const v=need(); if(!v) return; setRule(d,h,v); finish('Weekly schedule saved');
+  });
+  add('This week only','amber',()=>{
+    const v=need(); if(!v) return; setExc(d,h,v); finish('Saved for this week only');
+  });
+  if(info.type==='exception'&&ruleName(d,h)){
+    add('Back to weekly schedule','ghost',()=>{clearExc(d,h);finish('Back to weekly schedule');});
+  }
+  if(info.type!=='empty'){
+    const oneTime=info.type==='exception'&&!ruleName(d,h);
+    const del=add(oneTime?'Delete this session':'Remove from this date onward','danger',()=>{});
+    armed(del,'Tap again to confirm',()=>{
+      if(oneTime){clearExc(d,h);} else {setRule(d,h,'');}
+      finish('Removed (earlier notes are kept)');
+    });
+  }
+  return w;
+}
+
+// ---------- Files ----------
+function downloadFile(name,text,type,bom){
+  const blob=new Blob([(bom?'﻿':'')+text],{type:type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function copyText(text,okMsg,ta){
+  (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast(okMsg),()=>{if(ta){ta.select();}toast('Select the text and copy it');});
+}
+function canShareFile(file){try{return !!(navigator.canShare&&navigator.canShare({files:[file]}));}catch(e){return false;}}
+
+function openExport(only){
+  const ex=buildExport(only);
+  $('mTitle').textContent='Export notes';
+  $('mSub').textContent=only?'Notes for '+only:'All recorded sessions in one file';
+  const body=$('mBody'); body.innerHTML='';
+  const w=mk('div','panel');
+  w.innerHTML=
+    '<p class="hint">'+(ex.records?ex.notes+(ex.notes===1?' note':' notes')+' · '+ex.records+(ex.records===1?' recorded session':' recorded sessions')+' · '+ex.clients+(ex.clients===1?' client':' clients'):'Nothing recorded yet.')+'</p>'+
+    '<div class="btns"></div>'+
+    '<textarea id="exText" readonly dir="auto" style="min-height:140px"></textarea>'+
+    '<p class="hint">This file contains private client information. Keep it somewhere safe.</p>';
+  const ta=w.querySelector('#exText'); ta.value=ex.text;
+  const box=w.querySelector('.btns');
+  const add=(label,cls,fn)=>{const b=mk('button','b wide '+cls,label);b.onclick=fn;b.disabled=!ex.records;box.appendChild(b);return b;};
+  add('Download file','primary',()=>{downloadFile(ex.fileName,ex.text,'text/plain;charset=utf-8',true);toast('File created');});
+  add('Copy text','ghost',()=>copyText(ex.text,'Copied',ta));
+  try{
+    const file=new File(['﻿'+ex.text],ex.fileName,{type:'text/plain'});
+    if(canShareFile(file)) add('Save or share from phone menu','ghost',()=>{navigator.share({files:[file],title:'Session Notes'}).catch(()=>{});});
+  }catch(e){}
+  body.appendChild(w);
+  showSheet();
+}
+
+// ---------- Clients ----------
+function renderClients(){
+  const v=$('vClients');
+  if(!v.dataset.built){
+    v.innerHTML='<div class="vhead"><h1>Clients</h1><p id="cCount"></p></div>'+
+      '<div class="card" style="padding:10px"><input id="cq" type="search" placeholder="Search clients and notes" autocomplete="off" aria-label="Search clients and notes"></div>'+
+      '<div id="cres"></div>';
+    v.dataset.built='1';
+    $('cq').addEventListener('input',renderClientResults);
+    v.addEventListener('click',e=>{
+      const r=e.target.closest('.crow'); if(!r) return;
+      if(r.dataset.d) openRecord(r.dataset.d,+r.dataset.h,r.dataset.n);
+      else openClient(r.dataset.n);
+    });
+  }
+  renderClientResults();
+}
+function snippet(note,q){
+  const i=note.toLowerCase().indexOf(q); const s=Math.max(0,i-30);
+  return (s>0?'…':'')+note.slice(s,s+110)+(s+110<note.length?'…':'');
+}
+function renderClientResults(){
+  const q=$('cq').value.trim().toLowerCase();
+  const names=clientNames().sort((a,b)=>{
+    const x=clientIsActive(a),y=clientIsActive(b); if(x!==y) return x?-1:1; return a.localeCompare(b);
+  });
+  $('cCount').textContent=names.length+(names.length===1?' client':' clients');
+  const out=[];
+  const shown=q?names.filter(n=>n.toLowerCase().includes(q)):names;
+  shown.forEach(n=>{
+    const s=clientSummary(n), cur=feeFor(n,keyOf(new Date()));
+    out.push('<button class="crow" data-n="'+esc(n)+'"><span class="cmain"><b>'+esc(n)+'</b><small>'+(cur!=null?fmtMoney(cur)+' per session':'No fee set')+' · '+s.records+(s.records===1?' session':' sessions')+' recorded</small></span><span class="cside">'+
+      (s.unpaidCount?'<span class="badge">'+s.unpaidCount+' unpaid</span>':'')+(clientIsActive(n)?'':'<span class="badge mute">Not scheduled</span>')+'</span></button>');
+  });
+  if(q){
+    const hits=[];
+    for(const k in recs){
+      const r=recs[k]; if(r.note&&r.note.toLowerCase().includes(q)){const p=k.split('_');hits.push({ds:p[0],h:+p[1],r:r});}
+    }
+    hits.sort((a,b)=>a.ds<b.ds?1:a.ds>b.ds?-1:b.h-a.h);
+    if(hits.length){
+      out.push('<h3 class="sec">Notes</h3>');
+      hits.slice(0,40).forEach(it=>{
+        out.push('<button class="crow" data-d="'+it.ds+'" data-h="'+it.h+'" data-n="'+esc(it.r.name||'')+'"><span class="cmain"><b>'+esc(it.r.name||'(No name)')+'</b><small>'+esc(gFull(parseKey(it.ds)))+' · '+esc(snippet(it.r.note,q))+'</small></span></button>');
+      });
+    }
+    if(!shown.length&&!hits.length) out.push('<p class="hint" style="margin:8px 2px">Nothing found.</p>');
+  }else if(!names.length){
+    out.push('<div class="card"><p class="hint">No clients yet. Open the Schedule tab and tap a time slot to add one.</p></div>');
+  }
+  $('cres').innerHTML=out.join('');
+}
+
+function renderClient(){
+  const name=curClient, v=$('vClient');
+  const list=clientRecords(name), sum=clientSummary(name), fl=fees[name]||[];
+  const today=keyOf(new Date()), cur=feeFor(name,today);
+  v.innerHTML=
+    '<button class="b ghost small" id="back">‹ Clients</button>'+
+    '<div class="vhead" style="margin-top:12px"><h1>'+esc(name)+'</h1><p>'+(clientIsActive(name)?'Scheduled':'Not currently scheduled')+'</p></div>'+
+    '<div class="card stats"><div><b>'+sum.held+'</b><span>Held</span></div><div><b>'+sum.notHeld+'</b><span>Not held</span></div><div><b>'+sum.unpaidCount+'</b><span>Unpaid'+(sum.unpaidAmt?' · '+esc(fmtMoney(sum.unpaidAmt)):'')+'</span></div></div>'+
+    '<section class="card"><h3>Session fee</h3>'+
+      '<p class="big">'+(cur!=null?esc(fmtMoney(cur))+' <small>per session, today</small>':'No fee set')+'</p>'+
+      '<ul class="hist" id="hist"></ul>'+
+      '<div class="frm">'+
+        '<div><label for="feeAmt">New fee</label><input id="feeAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="Amount"></div>'+
+        '<div><label for="feeFrom">Starting from</label><input id="feeFrom" type="date"></div>'+
+        '<button class="b primary full" id="feeSave">Save fee</button>'+
+      '</div>'+
+      '<p class="hint" style="margin-top:8px">'+(fl.length?'The new fee applies from the chosen date onward. Earlier sessions keep their old price.':'Leave the date empty to use this fee for all earlier sessions too.')+'</p>'+
+    '</section>'+
+    '<section class="card"><h3>Actions</h3><div class="btns"><button class="b ghost wide" id="exClient">Export notes for this client</button><button class="b ghost wide" id="renBtn">Rename client</button></div><div class="panel rest" id="renBox" hidden>'+
+      '<p class="hint">Renaming changes this client\'s name everywhere, including past sessions.</p><input id="renIn" type="text" maxlength="40" dir="auto" autocomplete="off" aria-label="New name"><button class="b primary wide" id="renSave">Rename</button></div></section>'+
+    '<h3 class="sec">Sessions</h3><div id="sess"></div>';
+
+  const hist=$('hist');
+  fl.slice().reverse().forEach(f=>{
+    const li=mk('li');
+    const label=f.from===SINCE_START?'Since the start':'From '+gFull(parseKey(f.from));
+    li.appendChild(mk('span',null,label+' · '+fmtMoney(f.amount)));
+    const x=mk('button',null,'Remove'); li.appendChild(x);
+    armed(x,'Tap again',()=>{removeFee(name,f.from);toast('Fee removed');renderClient();});
+    hist.appendChild(li);
+  });
+  if(fl.length) $('feeFrom').value=today;
+
+  $('back').onclick=()=>showView('clients');
+  $('feeSave').onclick=()=>{
+    const amt=parseAmount($('feeAmt').value);
+    if(amt===null){toast('Enter the fee as a number');$('feeAmt').focus();return;}
+    const from=$('feeFrom').value||(fl.length?today:SINCE_START);
+    setFee(name,from,amt); toast('Fee saved'); renderClient();
+  };
+  $('exClient').onclick=()=>openExport(name);
+  $('renBtn').onclick=()=>{const b=$('renBox'); b.hidden=!b.hidden; if(!b.hidden){$('renIn').value=name;$('renIn').focus();}};
+  $('renSave').onclick=()=>{
+    const res=renameClient(name,$('renIn').value);
+    if(res==='exists'){toast('A client with that name already exists');return;}
+    if(res==='empty'){toast('Enter a different name');return;}
+    curClient=$('renIn').value.trim(); toast('Renamed'); renderClient();
+  };
+
+  const sess=$('sess');
+  if(!list.length){ sess.innerHTML='<div class="card"><p class="hint">No sessions recorded yet. Tap a session in the Schedule tab to mark it held, paid or add notes.</p></div>'; }
+  else{
+    sess.innerHTML=list.map(it=>{
+      const d=parseKey(it.ds), fee=sessionFee(it.ds,it.r);
+      return '<button class="srow" data-d="'+it.ds+'" data-h="'+it.h+'"><span class="t1"><b>'+esc(gFull(d))+' · '+pad(it.h)+':00<small>'+esc(shamsiText(d,true))+'</small></b><span class="chips">'+chipsHtml(it.r)+'</span></span>'+
+        (fee!=null?'<span class="t2">Fee: '+esc(fmtMoney(fee))+'</span>':'')+(it.r.note?'<span class="t3">'+esc(it.r.note)+'</span>':'')+'</button>';
+    }).join('');
+    sess.onclick=e=>{const r=e.target.closest('.srow'); if(r) openRecord(r.dataset.d,+r.dataset.h,name);};
+  }
+}
+
+// ---------- Payments ----------
+function renderPay(){
+  const mode=settings.monthMode, st=paymentStats(mode), v=$('vPay');
+  let h='<div class="vhead"><h1>Payments</h1><p>Counts sessions marked Held or Paid</p></div>'+
+    '<div class="seg2"><button data-m="shamsi" class="'+(mode==='shamsi'?'on':'')+'">Shamsi months</button><button data-m="gregorian" class="'+(mode==='gregorian'?'on':'')+'">Gregorian months</button></div>';
+  if(!st.billable){
+    h+='<div class="card"><p class="hint">Nothing to show yet. In the Schedule tab, tap a session and mark it Held or Paid. Set each client\'s fee in the Clients tab.</p></div>';
+    v.innerHTML=h; wirePay(v); return;
+  }
+  h+='<div class="card hl"><span>Unpaid</span><b>'+esc(fmtMoney(st.totalUnpaid))+'</b><small>'+st.unpaid.length+(st.unpaid.length===1?' session':' sessions')+' waiting for payment</small></div>';
+  if(st.noFee) h+='<div class="warn">'+st.noFee+(st.noFee===1?' session has':' sessions have')+' no fee set, so they count as 0. Set fees in the Clients tab.</div>';
+  h+='<h3 class="sec">By month</h3>';
+  st.months.forEach(m=>{
+    h+='<div class="card mcard"><div class="top"><b>'+esc(m.label)+'</b><small>'+m.count+(m.count===1?' session':' sessions')+'</small></div><div class="row3"><div><span>Earned</span><b>'+esc(fmtMoney(m.earned))+'</b></div><div><span>Paid</span><b>'+esc(fmtMoney(m.paid))+'</b></div><div><span>Unpaid</span><b class="'+(m.unpaid?'due':'')+'">'+esc(fmtMoney(m.unpaid))+'</b></div></div></div>';
+  });
+  h+='<h3 class="sec">Unpaid sessions</h3>';
+  if(!st.unpaid.length) h+='<div class="card"><p class="hint">Nothing unpaid.</p></div>';
+  const lim=payAll?st.unpaid.length:30;
+  st.unpaid.slice(0,lim).forEach(u=>{
+    const d=parseKey(u.ds);
+    h+='<div class="urow"><div class="l"><b>'+esc(u.name||'(No name)')+'</b><small>'+esc(gFull(d))+' · '+pad(u.h)+':00 · '+(u.fee!=null?esc(fmtMoney(u.fee)):'No fee set')+'</small></div><button class="b small primary" data-k="'+u.k+'">Mark paid</button></div>';
+  });
+  if(st.unpaid.length>lim) h+='<button class="b ghost wide" id="payAll">Show all '+st.unpaid.length+'</button>';
+  v.innerHTML=h; wirePay(v);
+}
+function wirePay(v){
+  v.onclick=e=>{
+    const m=e.target.closest('.seg2 button');
+    if(m){settings.monthMode=m.dataset.m;save();renderPay();return;}
+    const k=e.target.closest('[data-k]');
+    if(k){ const r=recs[k.dataset.k]; if(r){r.paid=true;save();toast('Marked as paid');renderPay();} return; }
+    if(e.target.id==='payAll'){payAll=true;renderPay();}
+  };
+}
+
+// ---------- Settings, backup, PIN ----------
+function renderSettings(){
+  const v=$('vSettings'), last=LS.get('tp2_lastbackup',0);
+  v.innerHTML=
+    '<div class="vhead"><h1>Settings</h1><p>Everything stays on this device</p></div>'+
+    '<section class="card"><h3>Currency</h3><p class="hint">Shown next to amounts, for example Toman or EUR.</p><input id="cur" type="text" maxlength="12" autocomplete="off" aria-label="Currency"></section>'+
+    '<section class="card"><h3>Backup</h3>'+
+      '<p class="hint" id="lastBk">'+(last?'Last backup: '+esc(gFull(new Date(last))):'You have not made a backup yet.')+'</p>'+
+      '<div class="btns" id="bkBtns"></div>'+
+      '<div class="divider" style="margin-top:12px"></div>'+
+      '<label class="lbl" for="rfile">Restore from a backup file</label>'+
+      '<input id="rfile" type="file" accept=".json,application/json">'+
+      '<label class="lbl" for="rtext" style="margin-top:10px">Or paste backup text</label>'+
+      '<textarea id="rtext" style="min-height:80px" placeholder="Paste backup text here"></textarea>'+
+      '<button class="b ghost wide" id="rpaste" style="margin-top:8px">Restore from pasted text</button>'+
+      '<div class="panel rest" id="restoreBox"></div>'+
+      '<p class="hint">Backups contain private client information and are not encrypted.</p></section>'+
+    '<section class="card"><h3>PIN lock</h3><p class="hint" id="pinState"></p><div class="panel" id="pinBox"></div>'+
+      '<p class="hint">The PIN hides the screen when the app opens. It does not encrypt the data stored in your browser.</p></section>'+
+    '<section class="card"><h3>Notes</h3><button class="b ghost wide" id="exAll">Export all notes</button></section>'+
+    '<section class="card"><h3>Delete data</h3><p class="hint">Deletes all schedules, notes, fees and the PIN from this device.</p><button class="b danger wide" id="wipeBtn">Delete all app data</button></section>';
+
+  const cur=$('cur'); cur.value=settings.currency||'';
+  cur.onchange=()=>{settings.currency=cur.value.trim();save();toast('Currency saved');};
+
+  const bk=$('bkBtns');
+  const stamp=()=>{const s=shamsi(new Date());return new Date().getFullYear()+'-'+pad(new Date().getMonth()+1)+'-'+pad(new Date().getDate());};
+  const bname='session-backup-'+stamp()+'.json';
+  const mkb=(label,cls,fn)=>{const b=mk('button','b wide '+cls,label);b.onclick=fn;bk.appendChild(b);};
+  const marked=()=>{LS.set('tp2_lastbackup',Date.now());$('lastBk').textContent='Last backup: '+gFull(new Date());};
+  mkb('Download backup','primary',()=>{downloadFile(bname,JSON.stringify(buildBackup(),null,2),'application/json',false);marked();toast('Backup file created');});
+  mkb('Copy backup text','ghost',()=>{copyText(JSON.stringify(buildBackup()),'Backup text copied');marked();});
+  try{
+    const file=new File([JSON.stringify(buildBackup(),null,2)],bname,{type:'application/json'});
+    if(canShareFile(file)) mkb('Save or share from phone menu','ghost',()=>{navigator.share({files:[file],title:'Session backup'}).then(marked,()=>{});});
+  }catch(e){}
+
+  $('rfile').onchange=()=>{
+    const f=$('rfile').files[0]; if(!f) return;
+    const fr=new FileReader(); fr.onload=()=>handleRestore(String(fr.result)); fr.readAsText(f);
+  };
+  $('rpaste').onclick=()=>handleRestore($('rtext').value);
+  $('exAll').onclick=()=>openExport();
+  armed($('wipeBtn'),'Tap again to delete everything',()=>{wipeAll();toast('All data deleted');renderSettings();});
+  renderPinBox();
+}
+function handleRestore(text){
+  let obj; try{obj=JSON.parse(String(text).replace(/^﻿/,''));}catch(e){obj=null;}
+  const info=validateBackup(obj);
+  const box=$('restoreBox');
+  if(!info){box.innerHTML='';toast('That is not a valid backup');return;}
+  box.innerHTML='<p class="hint">Backup'+(info.exportedAt?' from '+esc(gFull(new Date(info.exportedAt))):'')+' has '+info.clients+(info.clients===1?' client':' clients')+' and '+info.records+(info.records===1?' recorded session':' recorded sessions')+'. Restoring replaces everything now on this device.</p><div class="btns"></div>';
+  const btns=box.querySelector('.btns');
+  const go=mk('button','b danger wide','Replace current data with this backup');
+  armed(go,'Tap again to replace',()=>{applyBackup(obj);toast('Backup restored');renderSettings();});
+  const no=mk('button','b ghost wide','Cancel'); no.onclick=()=>{box.innerHTML='';};
+  btns.append(go,no);
+}
+function renderPinBox(){
+  const has=!!LS.get('tp2_pin',null), box=$('pinBox'); box.innerHTML='';
+  $('pinState').textContent=has?'PIN lock is on.':'PIN lock is off.';
+  const form=()=>{
+    box.innerHTML='<div><label class="lbl" for="pin1">New PIN (4 to 6 digits)</label><input id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></div>'+
+      '<div><label class="lbl" for="pin2">Repeat PIN</label><input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></div>'+
+      '<p class="hint">If you forget the PIN, the only way back in is to erase the app data. Keep a backup file.</p>'+
+      '<button class="b primary wide" id="pinSave">Save PIN</button>';
+    $('pin1').focus();
+    $('pinSave').onclick=async()=>{
+      const a=$('pin1').value, b=$('pin2').value;
+      if(!/^\d{4,6}$/.test(a)){toast('Use 4 to 6 digits');return;}
+      if(a!==b){toast('The two PINs do not match');return;}
+      const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+      LS.set('tp2_pin',{salt:salt,hash:await hashPin(a,salt)});
+      toast('PIN saved'); renderPinBox();
+    };
+  };
+  if(!has){ const b=mk('button','b primary wide','Set a PIN'); b.onclick=form; box.appendChild(b); }
+  else{
+    const c=mk('button','b ghost wide','Change PIN'); c.onclick=form;
+    const r=mk('button','b danger wide','Remove PIN');
+    armed(r,'Tap again to remove',()=>{localStorage.removeItem('tp2_pin');toast('PIN removed');renderPinBox();});
+    box.append(c,r);
+  }
+}
+
+// ---------- Lock screen ----------
+let hiddenAt=0, fails=0, blockedUntil=0;
+function hasPin(){return !!LS.get('tp2_pin',null);}
+function lockApp(){
+  if(!hasPin()) return;
+  closeSheet();
+  $('app').hidden=true; $('lock').hidden=false;
+  $('pinIn').value=''; $('lockMsg').textContent=''; $('forgotBox').hidden=true;
+  setTimeout(()=>$('pinIn').focus(),50);
+}
+function unlockApp(){ $('lock').hidden=true; $('app').hidden=false; fails=0; refresh(); }
+async function tryUnlock(){
+  const now=Date.now();
+  if(now<blockedUntil){$('lockMsg').textContent='Too many tries. Wait '+Math.ceil((blockedUntil-now)/1000)+' seconds.';return;}
+  const p=LS.get('tp2_pin',null); if(!p){unlockApp();return;}
+  const h=await hashPin($('pinIn').value,p.salt);
+  if(h===p.hash){unlockApp();return;}
+  fails++; $('pinIn').value='';
+  if(fails>=5){blockedUntil=Date.now()+30000;fails=0;$('lockMsg').textContent='Too many tries. Wait 30 seconds.';}
+  else $('lockMsg').textContent='Wrong PIN. Try again.';
+}
+$('unlockBtn').onclick=tryUnlock;
+$('pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')tryUnlock();});
+$('forgotBtn').onclick=()=>{$('forgotBox').hidden=!$('forgotBox').hidden;};
+armed($('eraseBtn'),'Tap again to erase everything',()=>{wipeAll();unlockApp();toast('All data erased');});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();}
+  else if(hasPin()&&hiddenAt&&Date.now()-hiddenAt>60000&&$('lock').hidden){lockApp();}
+});
+
+// ---------- Events ----------
+function onSlotClick(e){
+  const c=e.target.closest('[data-d][data-h]'); if(!c) return;
+  openSession(parseKey(c.dataset.d),+c.dataset.h);
+}
+$('grid').addEventListener('click',onSlotClick);
+$('dayList').addEventListener('click',onSlotClick);
+$('strip').addEventListener('click',e=>{
+  const t=e.target.closest('.dtab'); if(!t) return;
+  selDay=+t.dataset.i; renderSchedule(); scrollToNow();
+});
+$('prevWeek').onclick=()=>{weekOffset--;renderSchedule();};
+$('nextWeek').onclick=()=>{weekOffset++;renderSchedule();};
+$('todayBtn').onclick=()=>{weekOffset=0;selDay=dayIdx(new Date());renderSchedule();scrollToNow();};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) showView(b.dataset.v);});
+$('mClose').onclick=closeSheet;
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeSheet();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeSheet();});
+$('bbNow').onclick=()=>showView('settings');
+$('bbX').onclick=()=>{LS.set('tp2_backup_snooze',Date.now()+7*86400000);$('backupBanner').hidden=true;};
+
+let tx=0, ty=0;
+$('dayView').addEventListener('touchstart',e=>{const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;},{passive:true});
+$('dayView').addEventListener('touchend',e=>{
+  const t=e.changedTouches[0], dx=t.clientX-tx, dy=t.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<40) moveDay(dx<0?1:-1);
+},{passive:true});
+
+// ---------- Install on phone ----------
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); installEvt=e;
+  if(!LS.get('tp2_install_dismissed',0)) $('install').hidden=false;
+});
+$('installBtn').onclick=async()=>{
+  if(!installEvt) return;
+  installEvt.prompt(); await installEvt.userChoice; installEvt=null; $('install').hidden=true;
 };
-
-// ── Toast ─────────────────────────────────────────────────────────────────────
-let _tt;
-function showToast(msg){
-  const t=document.getElementById('toast');
-  t.textContent=msg;t.classList.add('show');
-  clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),1900);
+$('installX').onclick=()=>{$('install').hidden=true;LS.set('tp2_install_dismissed',1);};
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 
-buildGrid();
+migrateOld();
+renderSchedule();
+if(hasPin()) lockApp(); else scrollToNow();
 </script>
 </body>
 </html>
