@@ -1,6 +1,6 @@
 // Service worker: اپ را برای استفادهٔ آفلاین نگه می‌دارد.
 // اول از حافظه می‌دهد تا بدون اینترنت هم فوری باز شود، و در پس‌زمینه نسخهٔ تازه را می‌گیرد.
-const CACHE = 'session-planner-v11';
+const CACHE = 'session-planner-v12';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

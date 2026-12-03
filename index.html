@@ -246,6 +246,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--btn)}
 textarea{min-height:170px;resize:vertical;line-height:1.6}
 .hint{font-size:.8rem;color:var(--muted)}
 .hint.bad{color:var(--rose);font-weight:600}
+.dsel{display:flex;gap:6px;margin-top:6px}
+.dsel select{flex:1;min-width:0}
+.dsel select:disabled{opacity:.45}
 details.setup{margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--head)}
 details.setup summary{font-size:.84rem;font-weight:700;color:var(--head-ink);cursor:pointer;min-height:32px;display:flex;align-items:center}
 ol.steps{margin:8px 0;padding-inline-start:20px;font-size:.82rem;color:var(--ink);line-height:1.5}
@@ -378,6 +381,21 @@ function g2j(gy,gm,gd){
   const jd=1+(days<186?days%31:(days-186)%30);
   return {y:jy,m:jm,d:jd};
 }
+function j2g(jy,jm,jd){
+  jy+=1595;
+  let days=-355668+(365*jy)+(Math.floor(jy/33)*8)+Math.floor(((jy%33)+3)/4)+jd+((jm<7)?(jm-1)*31:((jm-7)*30)+186);
+  let gy=400*Math.floor(days/146097); days%=146097;
+  if(days>36524){ days--; gy+=100*Math.floor(days/36524); days%=36524; if(days>=365) days++; }
+  gy+=4*Math.floor(days/1461); days%=1461;
+  if(days>365){ gy+=Math.floor((days-1)/365); days=(days-1)%365; }
+  let gd=days+1;
+  const len=[0,31,((gy%4===0&&gy%100!==0)||gy%400===0)?29:28,31,30,31,30,31,31,30,31,30,31];
+  let gm=0;
+  while(gm<13&&gd>len[gm]){ gd-=len[gm]; gm++; }
+  return new Date(gy,gm-1,gd);
+}
+const dayGap=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);
+const shamsiMonthLen=(jy,jm)=>dayGap(j2g(jy,jm,1),jm===12?j2g(jy+1,1,1):j2g(jy,jm+1,1));
 const shamsi=d=>g2j(d.getFullYear(),d.getMonth()+1,d.getDate());
 const shamsiText=(d,withYear)=>{const s=shamsi(d);return s.d+' '+MONTHS_SH[s.m-1]+(withYear?' '+s.y:'');};
 const gShort=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
@@ -391,6 +409,19 @@ function shamsiRange(dates){
   if(a.m===b.m&&a.y===b.y) return a.d+' – '+b.d+' '+MONTHS_SH[a.m-1]+' '+a.y;
   return a.d+' '+MONTHS_SH[a.m-1]+' – '+b.d+' '+MONTHS_SH[b.m-1]+' '+b.y;
 }
+// Every date on screen goes through these, so one setting switches the whole app.
+const calMode=()=>settings.cal==='gregorian'?'gregorian':'shamsi';
+const isShamsi=()=>calMode()==='shamsi';
+const dFull=d=>isShamsi()?shamsiText(d,true):gFull(d);
+const dAlt=d=>isShamsi()?gFull(d):shamsiText(d,true);
+const dShort=d=>isShamsi()?shamsiText(d):gShort(d);
+const dRange=dates=>isShamsi()?shamsiRange(dates):gRange(dates);
+const dBoth=d=>dFull(d)+' ('+dAlt(d)+')';
+const dayNum=d=>isShamsi()?shamsi(d).d:d.getDate();
+const altDayNum=d=>isShamsi()?d.getDate():shamsi(d).d;
+const monShort=d=>isShamsi()?MONTHS_SH[shamsi(d).m-1].slice(0,3):d.toLocaleDateString('en-GB',{month:'short'});
+const altMonShort=d=>isShamsi()?d.toLocaleDateString('en-GB',{month:'short'}):MONTHS_SH[shamsi(d).m-1].slice(0,3);
+const calKey=d=>{const s=shamsi(d);return isShamsi()?s.y+'-'+pad(s.m)+'-'+pad(s.d):keyOf(d);};
 function weekDates(off){
   const n=new Date();
   const s=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+1)%7)+off*7);
@@ -411,7 +442,7 @@ const LS={
 let series=LS.get('tp3_series',null);               // null until migrated from the older format
 let rules=LS.get('tp2_rules',{});                   // older format, only read once to migrate
 let exc=LS.get('tp2_exc',{}), recs=LS.get('tp2_rec',{}), fees=LS.get('tp2_fees',{});
-let settings=Object.assign({currency:'Toman',monthMode:'shamsi'},LS.get('tp2_settings',{}));
+let settings=Object.assign({currency:'Toman',monthMode:'shamsi',cal:'shamsi'},LS.get('tp2_settings',{}));
 const save=()=>{
   if(series!==null)LS.set('tp3_series',series);
   LS.set('tp2_exc',exc);LS.set('tp2_rec',recs);LS.set('tp2_fees',fees);LS.set('tp2_settings',settings);
@@ -757,7 +788,7 @@ function mergePayload(mine,theirs){
 }
 function adoptPayload(p){
   series=Array.isArray(p.series)?p.series:[]; exc=p.exc||{}; recs=p.recs||{}; fees=p.fees||{};
-  settings=Object.assign({currency:'Toman',monthMode:'shamsi'},p.settings||{});
+  settings=Object.assign({currency:'Toman',monthMode:'shamsi',cal:'shamsi'},p.settings||{});
   dataAt=p.at||Date.now();
   LS.set('tp3_at',dataAt); LS.set('tp3_series',series); LS.set('tp2_exc',exc);
   LS.set('tp2_rec',recs); LS.set('tp2_fees',fees); LS.set('tp2_settings',settings);
@@ -867,7 +898,7 @@ function applyBackup(obj){
   const d=obj.data;
   series=Array.isArray(d.series)?d.series:convertRules(d.rules);
   exc=d.exc; recs=d.recs; fees=d.fees;
-  settings=Object.assign({currency:'Toman',monthMode:'shamsi'},isObj(d.settings)?d.settings:{});
+  settings=Object.assign({currency:'Toman',monthMode:'shamsi',cal:'shamsi'},isObj(d.settings)?d.settings:{});
   save();
 }
 function needsBackup(){
@@ -927,7 +958,7 @@ function buildExport(only){
   items.forEach(it=>{const n=it.r.name||'(No name)';(groups[n]=groups[n]||[]).push(it);});
   const names=Object.keys(groups).sort((a,b)=>a.localeCompare(b));
   const now=new Date();
-  const out=['Session Notes','Exported: '+gFull(now)+' ('+shamsiText(now,true)+')','================================',''];
+  const out=['Session Notes','Exported: '+dBoth(now),'================================',''];
   let notes=0;
   names.forEach(n=>{
     const list=groups[n];
@@ -943,7 +974,7 @@ function buildExport(only){
     list.forEach(it=>{
       const d=parseKey(it.ds);
       if(it.note) notes++;
-      out.push('['+it.ds+' ('+shamsiText(d,true)+') - '+DAYS[dayIdx(d)]+' '+pad(it.h)+':00]');
+      out.push('['+dBoth(d)+' - '+DAYS[dayIdx(d)]+' '+pad(it.h)+':00]');
       const heldTxt=it.r.held==='yes'?'Held':it.r.held==='no'?'Not held':'Not set';
       const fee=sessionFee(it.ds,it.r);
       out.push('Session: '+heldTxt+' | Payment: '+(it.r.paid?'Paid':'Unpaid')+(fee!=null?' | Fee: '+fmtMoney(fee):''));
@@ -1024,8 +1055,8 @@ function chipsHtml(r){
 function renderSchedule(){
   $('backupBanner').hidden=!needsBackup();
   const dates=weekDates(weekOffset), todayKey=keyOf(new Date());
-  $('weekMain').textContent=gRange(dates);
-  $('weekSub').textContent=shamsiRange(dates);
+  $('weekMain').textContent=dRange(dates);
+  $('weekSub').textContent=isShamsi()?gRange(dates):shamsiRange(dates);
 
   let total=0, due=0; const busy=[];
   dates.forEach((d,i)=>{
@@ -1040,7 +1071,7 @@ function renderSchedule(){
 
   const g=['<div class="gh corner"></div>'];
   dates.forEach((d,i)=>{
-    g.push('<div class="gh'+(keyOf(d)===todayKey?' today':'')+'"><span class="dn">'+DAYS_SHORT[i]+'</span><span class="dd">'+d.getDate()+'</span><span class="dm">'+d.toLocaleDateString('en-GB',{month:'short'})+'</span><span class="dg">'+esc(shamsiText(d))+'</span></div>');
+    g.push('<div class="gh'+(keyOf(d)===todayKey?' today':'')+'"><span class="dn">'+DAYS_SHORT[i]+'</span><span class="dd">'+dayNum(d)+'</span><span class="dm">'+esc(monShort(d))+'</span><span class="dg">'+altDayNum(d)+' '+esc(altMonShort(d))+'</span></div>');
   });
   HOURS.forEach(h=>{
     g.push('<div class="tl">'+pad(h)+':00</div>');
@@ -1059,12 +1090,12 @@ function renderSchedule(){
 
   $('strip').innerHTML=dates.map((d,i)=>{
     const cls='dtab'+(i===selDay?' sel':'')+(keyOf(d)===todayKey?' today':'');
-    return '<button class="'+cls+'" data-i="'+i+'" aria-label="'+DAYS[i]+' '+gShort(d)+'"'+(i===selDay?' aria-current="true"':'')+'><span class="s">'+DAYS_SHORT[i]+'</span><span class="n">'+d.getDate()+'</span><span class="p">'+shamsi(d).d+'</span>'+(busy[i]?'<i class="dot"></i>':'')+'</button>';
+    return '<button class="'+cls+'" data-i="'+i+'" aria-label="'+DAYS[i]+' '+esc(dShort(d))+'"'+(i===selDay?' aria-current="true"':'')+'><span class="s">'+DAYS_SHORT[i]+'</span><span class="n">'+dayNum(d)+'</span><span class="p">'+altDayNum(d)+'</span>'+(busy[i]?'<i class="dot"></i>':'')+'</button>';
   }).join('');
 
   const day=dates[selDay];
   $('dayName').textContent=DAYS[selDay]+(keyOf(day)===todayKey?' · Today':'');
-  $('dayDates').textContent=gFull(day)+' · '+shamsiText(day,true)+(busy[selDay]?' · '+busy[selDay]+(busy[selDay]===1?' session':' sessions'):'');
+  $('dayDates').textContent=dFull(day)+' · '+dAlt(day)+(busy[selDay]?' · '+busy[selDay]+(busy[selDay]===1?' session':' sessions'):'');
   $('dayList').innerHTML=HOURS.map(h=>{
     const info=slotInfo(day,h), r=getRec(day,h)||{};
     let cls='slot', inner='<span class="add">+ Add client</span>';
@@ -1110,7 +1141,7 @@ function mk(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function openSession(d,h){
   const info=slotInfo(d,h);
   $('mTitle').textContent=DAYS[dayIdx(d)]+', '+pad(h)+':00';
-  $('mSub').textContent=gFull(d)+' · '+shamsiText(d,true);
+  $('mSub').textContent=dFull(d)+' · '+dAlt(d);
   const body=$('mBody'); body.innerHTML='';
   if(info.name){
     body.appendChild(sessionPanel(d,h,info));
@@ -1128,7 +1159,7 @@ function openSession(d,h){
 function openRecord(ds,h,name){
   const d=parseKey(ds);
   $('mTitle').textContent=name;
-  $('mSub').textContent=DAYS[dayIdx(d)]+' '+pad(h)+':00 · '+gFull(d)+' · '+shamsiText(d,true);
+  $('mSub').textContent=DAYS[dayIdx(d)]+' '+pad(h)+':00 · '+dFull(d)+' · '+dAlt(d);
   const body=$('mBody'); body.innerHTML='';
   body.appendChild(sessionPanel(d,h,{name:name,type:'none'}));
   showSheet();
@@ -1182,7 +1213,7 @@ function schedulePanel(d,h,info){
     '</div></div>'+
     '<div id="calBox" hidden><label class="lbl" for="cal">Which calendar?</label><select id="cal"><option value="shamsi">Shamsi date</option><option value="gregorian">Gregorian date</option></select></div>'+
     '<p class="rule" id="ruleLine"></p><p class="hint preview" id="repHint"></p>'+
-    '<p class="hint">Changes apply from <b>'+esc(gFull(d))+'</b> onward. Earlier weeks stay as they were.</p>'+
+    '<p class="hint">Changes apply from <b>'+esc(dFull(d))+'</b> onward. Earlier weeks stay as they were.</p>'+
     '<div class="btns"></div>';
   const input=w.querySelector('#cname'); input.value=info.name;
   const calSel=w.querySelector('#cal'), calBox=w.querySelector('#calBox'), hint=w.querySelector('#repHint'), ruleLine=w.querySelector('#ruleLine');
@@ -1203,7 +1234,7 @@ function schedulePanel(d,h,info){
     calBox.hidden=mode()!=='d';
     const rep=curRep();
     ruleLine.textContent='Rule: '+(repShort(rep,dayIdx(d))||'Every week');
-    hint.innerHTML='Sessions will be:<br>'+upcoming(rep,ds,d,4).map(x=>esc(gFull(x))).join('<br>');
+    hint.innerHTML='Sessions will be:<br>'+upcoming(rep,ds,d,4).map(x=>esc(dFull(x))).join('<br>');
   };
   radios.forEach(r=>r.onchange=upd); calSel.onchange=upd; upd();
 
@@ -1311,7 +1342,7 @@ function renderClientResults(){
     if(hits.length){
       out.push('<h3 class="sec">Notes</h3>');
       hits.slice(0,40).forEach(it=>{
-        out.push('<button class="crow" data-d="'+it.ds+'" data-h="'+it.h+'" data-n="'+esc(it.r.name||'')+'"><span class="cmain"><b>'+esc(it.r.name||'(No name)')+'</b><small>'+esc(gFull(parseKey(it.ds)))+' · '+esc(snippet(it.r.note,q))+'</small></span></button>');
+        out.push('<button class="crow" data-d="'+it.ds+'" data-h="'+it.h+'" data-n="'+esc(it.r.name||'')+'"><span class="cmain"><b>'+esc(it.r.name||'(No name)')+'</b><small>'+esc(dFull(parseKey(it.ds)))+' · '+esc(snippet(it.r.note,q))+'</small></span></button>');
       });
     }
     if(!shown.length&&!hits.length) out.push('<p class="hint" style="margin:8px 2px">Nothing found.</p>');
@@ -1334,11 +1365,11 @@ function renderClient(){
       '<ul class="hist" id="hist"></ul>'+
       '<div class="frm">'+
         '<div><label for="feeAmt">New fee</label><input id="feeAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="Amount"></div>'+
-        '<div><label for="feeFrom">Starting from</label><input id="feeFrom" type="date"></div>'+
+        '<div><span class="lbl">Starting from</span><div id="feeFromBox"></div></div>'+
         '<button class="b primary full" id="feeSave">Save fee</button>'+
         '<button class="b ghost full" id="feeCancel" hidden>Cancel</button>'+
       '</div>'+
-      '<p class="hint" style="margin-top:8px">'+(fl.length?'The new fee counts from the date you pick. Sessions you already recorded keep the amount saved with them.':'Leave the date empty to use this fee for earlier sessions too.')+'</p>'+
+      '<p class="hint" style="margin-top:8px">'+(fl.length?'The new fee counts from the date you pick. Sessions you already recorded keep the amount saved with them.':'Pick \u201cSince the start\u201d in the year box to use this fee for earlier sessions too.')+'</p>'+
     '</section>'+
     '<section class="card"><h3>Actions</h3><div class="btns"><button class="b ghost wide" id="exClient">Export notes for this client</button><button class="b ghost wide" id="renBtn">Rename client</button></div><div class="panel rest" id="renBox" hidden>'+
       '<p class="hint">Renaming changes this client\'s name everywhere, including past sessions.</p><input id="renIn" type="text" maxlength="40" dir="auto" autocomplete="off" aria-label="New name"><button class="b primary wide" id="renSave">Rename</button></div></section>'+
@@ -1348,14 +1379,14 @@ function renderClient(){
   let feeEdit=null;                                  // the row being changed, by its start date
   fl.slice().reverse().forEach(f=>{
     const li=mk('li');
-    const label=f.from===SINCE_START?'Since the start':'From '+gFull(parseKey(f.from));
+    const label=f.from===SINCE_START?'Since the start':'From '+dFull(parseKey(f.from));
     li.appendChild(mk('span',null,label+' \u00b7 '+fmtMoney(f.amount)));
     const acts=mk('span','acts');
     const ed=mk('button',null,'Edit');
     ed.onclick=()=>{
       feeEdit=f.from;
       $('feeAmt').value=String(f.amount);
-      $('feeFrom').value=f.from===SINCE_START?'':f.from;
+      fp.set(f.from);
       $('feeSave').textContent='Update this fee';
       $('feeCancel').hidden=false;
       $('feeAmt').focus();
@@ -1366,20 +1397,20 @@ function renderClient(){
     li.appendChild(acts);
     hist.appendChild(li);
   });
-  if(fl.length) $('feeFrom').value=today;
+  const fp=makeDatePicker($('feeFromBox'),true);
+  fp.set(fl.length?today:'start');
 
   $('back').onclick=()=>showView('clients');
   $('feeCancel').onclick=()=>renderClient();
   $('feeSave').onclick=()=>{
     const amt=parseAmount($('feeAmt').value);
     if(amt===null){toast('Enter the fee as a number');$('feeAmt').focus();return;}
-    const picked=$('feeFrom').value;
+    const from=fp.get();
     if(feeEdit!=null){
-      const from=picked||feeEdit;
       if(from!==feeEdit) removeFee(name,feeEdit);
       setFee(name,from,amt); toast('Fee updated'); renderClient(); return;
     }
-    setFee(name,picked||(fl.length?today:SINCE_START),amt); toast('Fee saved'); renderClient();
+    setFee(name,from,amt); toast('Fee saved'); renderClient();
   };
   $('exClient').onclick=()=>openExport(name);
   $('renBtn').onclick=()=>{const b=$('renBox'); b.hidden=!b.hidden; if(!b.hidden){$('renIn').value=name;$('renIn').focus();}};
@@ -1395,7 +1426,7 @@ function renderClient(){
   else{
     sess.innerHTML=list.map(it=>{
       const d=parseKey(it.ds), fee=sessionFee(it.ds,it.r);
-      return '<button class="srow" data-d="'+it.ds+'" data-h="'+it.h+'"><span class="t1"><b>'+esc(gFull(d))+' · '+pad(it.h)+':00<small>'+esc(shamsiText(d,true))+'</small></b><span class="chips">'+chipsHtml(it.r)+'</span></span>'+
+      return '<button class="srow" data-d="'+it.ds+'" data-h="'+it.h+'"><span class="t1"><b>'+esc(dFull(d))+' · '+pad(it.h)+':00<small>'+esc(dAlt(d))+'</small></b><span class="chips">'+chipsHtml(it.r)+'</span></span>'+
         (fee!=null?'<span class="t2">Fee: '+esc(fmtMoney(fee))+'</span>':'')+(it.r.note?'<span class="t3">'+esc(it.r.note)+'</span>':'')+'</button>';
     }).join('');
     sess.onclick=e=>{const r=e.target.closest('.srow'); if(r) openRecord(r.dataset.d,+r.dataset.h,name);};
@@ -1422,7 +1453,7 @@ function renderPay(){
   const lim=payAll?st.unpaid.length:30;
   st.unpaid.slice(0,lim).forEach(u=>{
     const d=parseKey(u.ds);
-    h+='<div class="urow"><div class="l"><b>'+esc(u.name||'(No name)')+'</b><small>'+esc(gFull(d))+' · '+pad(u.h)+':00 · '+(u.fee!=null?esc(fmtMoney(u.fee)):'No fee set')+'</small></div><button class="b small primary" data-k="'+u.k+'">Mark paid</button></div>';
+    h+='<div class="urow"><div class="l"><b>'+esc(u.name||'(No name)')+'</b><small>'+esc(dFull(d))+' · '+pad(u.h)+':00 · '+(u.fee!=null?esc(fmtMoney(u.fee)):'No fee set')+'</small></div><button class="b small primary" data-k="'+u.k+'">Mark paid</button></div>';
   });
   if(st.unpaid.length>lim) h+='<button class="b ghost wide" id="payAll">Show all '+st.unpaid.length+'</button>';
   v.innerHTML=h; wirePay(v);
@@ -1435,6 +1466,45 @@ function wirePay(v){
     if(k){ const r=recs[k.dataset.k]; if(r){r.paid=true;save();toast('Marked as paid');renderPay();} return; }
     if(e.target.id==='payAll'){payAll=true;renderPay();}
   };
+}
+
+// ---------- Date picker in the chosen calendar ----------
+// Phones only offer a Gregorian date box, so we build our own out of three selects.
+const G_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function makeDatePicker(box,withStart){
+  const sh=isShamsi(), now=new Date();
+  const curY=sh?shamsi(now).y:now.getFullYear();
+  const years=[]; for(let y=curY-3;y<=curY+3;y++) years.push(y);
+  const months=sh?MONTHS_SH:G_MON;
+  const startOpt=withStart?'<option value="start">Since the start</option>':'';
+  const yearOpts=()=>startOpt+years.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+  box.className='dsel';
+  box.innerHTML='<select class="dy" aria-label="Year">'+yearOpts()+'</select>'+
+    '<select class="dmo" aria-label="Month">'+months.map((m,i)=>'<option value="'+(i+1)+'">'+esc(m)+'</option>').join('')+'</select>'+
+    '<select class="dda" aria-label="Day"></select>';
+  const ys=box.querySelector('.dy'), ms=box.querySelector('.dmo'), ds=box.querySelector('.dda');
+  const monthLen=(y,m)=>sh?shamsiMonthLen(y,m):new Date(y,m,0).getDate();
+  const fillDays=()=>{
+    const start=ys.value==='start';
+    const y=start?curY:+ys.value, m=+ms.value||1, n=monthLen(y,m), keep=+ds.value||1;
+    ds.innerHTML=Array.from({length:n},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('');
+    ds.value=String(Math.min(keep,n));
+    ms.disabled=start; ds.disabled=start;
+  };
+  ys.onchange=fillDays; ms.onchange=fillDays;
+  const set=key=>{
+    if(!key||key===SINCE_START||key==='start'){ if(withStart) ys.value='start'; fillDays(); return; }
+    const d=parseKey(key), v=sh?shamsi(d):{y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()};
+    if(years.indexOf(v.y)<0){ years.push(v.y); years.sort((a,b)=>a-b); ys.innerHTML=yearOpts(); }
+    ys.value=String(v.y); ms.value=String(v.m); fillDays(); ds.value=String(v.d);
+  };
+  const get=()=>{
+    if(ys.value==='start') return SINCE_START;
+    const y=+ys.value, m=+ms.value, d=+ds.value;
+    return keyOf(sh?j2g(y,m,d):new Date(y,m-1,d));
+  };
+  fillDays();
+  return {get:get,set:set};
 }
 
 // ---------- Account & sync box ----------
@@ -1454,7 +1524,7 @@ function cloudStateText(){
   if(!cloudSignedIn()) return 'Server saved. Please sign in.';
   if(!cloud.pp) return 'Signed in as '+cloud.email+'. One step left: the passphrase.';
   if(!cloud.on) return 'Sync is off on this device.';
-  const when=cloud.last?'Last synced '+gFull(new Date(cloud.last))+' at '+pad(new Date(cloud.last).getHours())+':'+pad(new Date(cloud.last).getMinutes()):'On. Not synced yet.';
+  const when=cloud.last?'Last synced '+dFull(new Date(cloud.last))+' at '+pad(new Date(cloud.last).getHours())+':'+pad(new Date(cloud.last).getMinutes()):'On. Not synced yet.';
   if(offlineNow()) return 'Offline. '+(pending?'Changes are waiting on this phone.':'Everything here is up to date.')+' '+when;
   return when+(pending?' \u00b7 changes waiting to go up':'');
 }
@@ -1551,9 +1621,11 @@ function renderSettings(){
   v.innerHTML=
     '<div class="vhead"><h1>Settings</h1><p>'+(cloudReady()?'Kept on this device and in your account':'Everything stays on this device')+'</p></div>'+
     '<section class="card"><h3>Currency</h3><p class="hint">Shown next to amounts, for example Toman or EUR.</p><input id="cur" type="text" maxlength="12" autocomplete="off" aria-label="Currency"></section>'+
+    '<section class="card"><h3>Calendar</h3><p class="hint">Which calendar every date is shown in. The other one stays visible in small print.</p>'+
+      '<div class="seg2" id="calSeg"><button data-c="shamsi" class="'+(isShamsi()?'on':'')+'">Shamsi</button><button data-c="gregorian" class="'+(isShamsi()?'':'on')+'">Gregorian</button></div></section>'+
     '<section class="card"><h3>Account &amp; sync</h3><p class="hint" id="cloudState"></p><div id="cloudBox"></div></section>'+
     '<section class="card"><h3>Backup</h3>'+
-      '<p class="hint" id="lastBk">'+(last?'Last backup: '+esc(gFull(new Date(last))):'You have not made a backup yet.')+'</p>'+
+      '<p class="hint" id="lastBk">'+(last?'Last backup: '+esc(dFull(new Date(last))):'You have not made a backup yet.')+'</p>'+
       '<div class="btns" id="bkBtns"></div>'+
       '<div class="divider" style="margin-top:12px"></div>'+
       '<label class="lbl" for="rfile">Restore from a backup file</label>'+
@@ -1568,14 +1640,19 @@ function renderSettings(){
     '<section class="card"><h3>Notes</h3><button class="b ghost wide" id="exAll">Export all notes</button></section>'+
     '<section class="card"><h3>Delete data</h3><p class="hint">Deletes all schedules, notes, fees and the PIN from this device, and signs this device out of the account. The copy in your account is not deleted.</p><button class="b danger wide" id="wipeBtn">Delete all app data</button></section>';
 
+  $('calSeg').onclick=e=>{
+    const b=e.target.closest('button[data-c]'); if(!b) return;
+    settings.cal=b.dataset.c; settings.monthMode=b.dataset.c; save();
+    renderSchedule(); renderSettings(); toast(isShamsi()?'Showing Shamsi dates':'Showing Gregorian dates');
+  };
   const cur=$('cur'); cur.value=settings.currency||'';
   cur.onchange=()=>{settings.currency=cur.value.trim();save();toast('Currency saved');};
 
   const bk=$('bkBtns');
-  const stamp=()=>{const s=shamsi(new Date());return new Date().getFullYear()+'-'+pad(new Date().getMonth()+1)+'-'+pad(new Date().getDate());};
+  const stamp=()=>calKey(new Date());
   const bname='session-backup-'+stamp()+'.json';
   const mkb=(label,cls,fn)=>{const b=mk('button','b wide '+cls,label);b.onclick=fn;bk.appendChild(b);};
-  const marked=()=>{LS.set('tp2_lastbackup',Date.now());$('lastBk').textContent='Last backup: '+gFull(new Date());};
+  const marked=()=>{LS.set('tp2_lastbackup',Date.now());$('lastBk').textContent='Last backup: '+dFull(new Date());};
   mkb('Download backup','primary',()=>{downloadFile(bname,JSON.stringify(buildBackup(),null,2),'application/json',false);marked();toast('Backup file created');});
   mkb('Copy backup text','ghost',()=>{copyText(JSON.stringify(buildBackup()),'Backup text copied');marked();});
   try{
@@ -1598,7 +1675,7 @@ function handleRestore(text){
   const info=validateBackup(obj);
   const box=$('restoreBox');
   if(!info){box.innerHTML='';toast('That is not a valid backup');return;}
-  box.innerHTML='<p class="hint">Backup'+(info.exportedAt?' from '+esc(gFull(new Date(info.exportedAt))):'')+' has '+info.clients+(info.clients===1?' client':' clients')+' and '+info.records+(info.records===1?' recorded session':' recorded sessions')+'. Restoring replaces everything now on this device.</p><div class="btns"></div>';
+  box.innerHTML='<p class="hint">Backup'+(info.exportedAt?' from '+esc(dFull(new Date(info.exportedAt))):'')+' has '+info.clients+(info.clients===1?' client':' clients')+' and '+info.records+(info.records===1?' recorded session':' recorded sessions')+'. Restoring replaces everything now on this device.</p><div class="btns"></div>';
   const btns=box.querySelector('.btns');
   const go=mk('button','b danger wide','Replace current data with this backup');
   armed(go,'Tap again to replace',()=>{applyBackup(obj);toast('Backup restored');renderSettings();});
