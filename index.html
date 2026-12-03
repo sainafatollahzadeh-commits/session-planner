@@ -130,6 +130,19 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;fl
 .cell.rec .nm{color:var(--sage-ink)}
 .cell.exc .nm{color:var(--amber-ink)}
 .cell .tag{font-size:.62rem;color:var(--amber-ink)}
+.cell .tag.s{color:var(--sage-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wkc input{position:absolute;opacity:0;pointer-events:none}
+.wkc span{display:inline-block;padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.85rem}
+.wkc input:checked+span{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.wkc input:focus-visible+span{outline:2px solid var(--btn);outline-offset:2px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.quick .b{padding:7px 10px;font-size:.78rem}
+.modes{display:grid;gap:8px;margin-top:6px}
+.modes .wkc span{display:block;padding:12px 14px;border-radius:14px;font-size:.92rem}
+.modes small{color:inherit;opacity:.8}
+.preview{white-space:normal}
+.rule{margin:0;font-weight:600;color:var(--sage-ink)}
 .cell .plus{color:var(--line);font-size:.9rem}
 .marks{display:flex;gap:6px;font-size:.78rem;line-height:1;min-height:12px;align-items:center}
 .mk.ok{color:var(--sage-ink)} .mk.no{color:var(--rose)} .mk.paid{color:var(--gold)} .mk.due{color:var(--rose)} .mk.note{color:var(--muted)}
@@ -161,7 +174,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;fl
 .stats span{font-size:.72rem;color:var(--muted)}
 .hist{list-style:none;display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .hist li{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem;padding:6px 6px 6px 10px;background:var(--head);border-radius:10px}
-.hist button{border:0;background:none;color:var(--rose);font-size:.8rem;font-weight:700;padding:8px;min-height:36px}
+.hist button{border:0;background:none;color:var(--rose);font-size:.8rem;font-weight:700;padding:8px 6px;min-height:36px;border-radius:8px}
+.hist .acts{display:flex;gap:2px;flex:0 0 auto}
+.hist .acts button:first-child{color:var(--sage-ink)}
+.hist button.armed{background:var(--rose);color:#fff}
+.hist li>span:first-child{min-width:0}
 .frm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .frm .full{grid-column:1/-1}
 .frm label{font-size:.76rem;color:var(--muted);display:block;margin-bottom:3px}
@@ -224,10 +241,16 @@ legend,.lbl{font-size:.84rem;font-weight:600;color:var(--head-ink);margin-bottom
 .seg input[value=""]:checked+label{background:var(--head);border-color:var(--muted);font-weight:700}
 .row{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:52px}
 .row input{width:24px;height:24px;accent-color:var(--btn);flex:none}
-input[type=text],input[type=search],input[type=password],input[type=date],textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink)}
-input:focus,textarea:focus{outline:none;border-color:var(--btn)}
+input[type=text],input[type=search],input[type=password],input[type=date],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--btn)}
 textarea{min-height:170px;resize:vertical;line-height:1.6}
 .hint{font-size:.8rem;color:var(--muted)}
+.hint.bad{color:var(--rose);font-weight:600}
+details.setup{margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--head)}
+details.setup summary{font-size:.84rem;font-weight:700;color:var(--head-ink);cursor:pointer;min-height:32px;display:flex;align-items:center}
+ol.steps{margin:8px 0;padding-inline-start:20px;font-size:.82rem;color:var(--ink);line-height:1.5}
+ol.steps li{margin-bottom:6px}
+pre.sql{font-size:.68rem;line-height:1.4;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;overflow-x:auto;white-space:pre;margin:6px 0;max-width:100%}
 .btns{display:flex;flex-direction:column;gap:8px}
 .divider{height:1px;background:var(--line);margin:6px 0 8px}
 .toast{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:90vw;background:#2a312c;color:#fff;padding:10px 18px;border-radius:22px;font-size:.88rem;opacity:0;transform:translateY(20px);transition:all .25s;pointer-events:none;z-index:70}
@@ -257,6 +280,11 @@ textarea{min-height:170px;resize:vertical;line-height:1.6}
     <span>Install this app on your home screen for quick access.</span>
     <button class="b small" id="installBtn">Install</button>
     <button class="x" id="installX" aria-label="Dismiss">✕</button>
+  </div>
+  <div class="install" id="updBanner" hidden>
+    <span>A newer version of the app is ready.</span>
+    <button class="b small" id="updNow">Reopen</button>
+    <button class="x" id="updX" aria-label="Later">✕</button>
   </div>
   <div class="install" id="backupBanner" hidden>
     <span>Your data lives only on this device. Make a backup.</span>
@@ -374,46 +402,134 @@ const LS={
   get(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
 };
-// rules: weekly schedule. Per "weekday_hour", a list of changes with a start date: [{from:'2026-12-05',name:'Hamed'}]
+// series: one entry = one client in one weekday+hour slot, valid from a date (and optionally until a date).
+//   {id, day:0..6 (Sat=0), hour, name, from:'2026-12-05', to:null|'2027-03-01' (exclusive),
+//    rep:{t:'w',n:1} every week | {t:'w',n:2} every 2 weeks | {t:'m',nth:2,cal:'shamsi'} 2nd weekday of the month}
 // exc:   one-date exception: {'2026-12-12_10':'Name'}
 // recs:  per-session record for one date: {'2026-12-05_10':{held,paid,note,name,fee?}}
 // fees:  price per client with start dates: {'Hamed':[{from:'1970-01-01',amount:500000},{from:'2027-03-21',amount:600000}]}
-let rules=LS.get('tp2_rules',{}), exc=LS.get('tp2_exc',{}), recs=LS.get('tp2_rec',{}), fees=LS.get('tp2_fees',{});
+let series=LS.get('tp3_series',null);               // null until migrated from the older format
+let rules=LS.get('tp2_rules',{});                   // older format, only read once to migrate
+let exc=LS.get('tp2_exc',{}), recs=LS.get('tp2_rec',{}), fees=LS.get('tp2_fees',{});
 let settings=Object.assign({currency:'Toman',monthMode:'shamsi'},LS.get('tp2_settings',{}));
-const save=()=>{LS.set('tp2_rules',rules);LS.set('tp2_exc',exc);LS.set('tp2_rec',recs);LS.set('tp2_fees',fees);LS.set('tp2_settings',settings);};
+const save=()=>{
+  if(series!==null)LS.set('tp3_series',series);
+  LS.set('tp2_exc',exc);LS.set('tp2_rec',recs);LS.set('tp2_fees',fees);LS.set('tp2_settings',settings);
+  if(typeof dataAt!=='undefined'){ dataAt=Date.now(); LS.set('tp3_at',dataAt); }
+  if(typeof queueSync==='function') queueSync();
+};
+const newId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-function ruleName(d,h){
-  const list=rules[dayIdx(d)+'_'+h]; if(!list) return '';
-  const k=keyOf(d); let name='';
-  for(const r of list){ if(r.from<=k) name=r.name; else break; }
-  return name;
+// ---------- Repeat patterns ----------
+const ORD={'1':'1st','2':'2nd','3':'3rd','4':'4th','-1':'Last'};
+const ordN=n=>n+((n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
+function repShort(rep,day){
+  if(rep&&rep.t==='d') return 'Monthly, '+ordN(rep.dom)+(rep.cal==='gregorian'?'':' (Shamsi)');
+  if(!rep||rep.t==='w'){const n=(rep&&rep.n)||1;return n===1?'':'Every '+n+' weeks';}
+  const ns=(rep.nths||[rep.nth]).slice().sort((a,b)=>(a===-1?9:a)-(b===-1?9:b));
+  if([1,2,3,4].every(x=>ns.includes(x))) return '';
+  return ns.map(n=>ORD[n]).join(' & ')+' '+DAYS_SHORT[day]+' of month';
 }
+const repLabel=s=>s?(repShort(s.rep,s.day)||'Every week'):'Every week';
+// Does date d (same weekday as the series) fall on the pattern? "from" is the anchor for every-N-weeks.
+function repMatches(rep,from,d){
+  if(!rep||rep.t==='w'){
+    const n=(rep&&rep.n)||1; if(n===1) return true;
+    const a=parseKey(from);
+    const diff=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);
+    return diff>=0&&diff%(7*n)===0;
+  }
+  const greg=rep.cal==='gregorian';
+  if(rep.t==='d'){
+    const dd=greg?d.getDate():shamsi(d).d, n1=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+    const lastDay=greg?n1.getMonth()!==d.getMonth():shamsi(n1).m!==shamsi(d).m;
+    return dd===rep.dom||(lastDay&&rep.dom>dd);
+  }
+  const day=greg?d.getDate():shamsi(d).d;
+  const nxt=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7);
+  const last=greg?nxt.getMonth()!==d.getMonth():shamsi(nxt).m!==shamsi(d).m;
+  const ord=Math.ceil(day/7);
+  return (rep.nths||[rep.nth]).some(n=>n===-1?last:n===ord);
+}
+function nextMatch(rep,from,d){
+  for(let i=1;i<=10;i++){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7*i); if(repMatches(rep,from,t)) return t;}
+  return null;
+}
+function upcoming(rep,from,d,count){
+  const step=rep&&rep.t==='d'?1:7, out=[];
+  for(let i=0;i<500&&out.length<count;i++){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+step*i); if(repMatches(rep,from,t)) out.push(t);}
+  return out;
+}
+function convertRules(rs){            // older format -> series
+  const out=[];
+  for(const key in rs){
+    const p=key.split('_'), day=+p[0], hour=+p[1];
+    const list=(rs[key]||[]).slice().sort((a,b)=>a.from<b.from?-1:1);
+    list.forEach((e,i)=>{
+      if(!e.name) return;
+      out.push({id:newId(),day:day,hour:hour,name:e.name,from:e.from,to:list[i+1]?list[i+1].from:null,rep:{t:'w',n:1}});
+    });
+  }
+  return out;
+}
+function migrateRules(){ if(series===null){series=convertRules(rules);save();} }
+// Older records had no price inside them. Freeze what they show today, once.
+function migrateFeeSnapshots(){
+  if(LS.get('tp3_feesnap',0)) return;
+  let n=0;
+  for(const k in recs){
+    const r=recs[k];
+    if(typeof r.fee==='number'||!r.name) continue;
+    const f=feeFor(r.name,k.split('_')[0]);
+    if(f!=null){ r.fee=f; n++; }
+  }
+  LS.set('tp3_feesnap',1); if(n) save();
+}
+
+// The series that shows on date d at hour h (if two overlap, the one that started later wins)
+function seriesAt(d,h){
+  const ds=keyOf(d), day=dayIdx(d); let best=null;
+  for(const s of series){
+    if((s.day!==day&&!(s.rep&&s.rep.t==='d'))||s.hour!==h||s.from>ds||(s.to&&ds>=s.to)) continue;
+    if(!repMatches(s.rep,s.from,d)) continue;
+    if(!best||s.from>=best.from) best=s;
+  }
+  return best;
+}
+const ruleName=(d,h)=>{const s=seriesAt(d,h);return s?s.name:'';};
 function slotInfo(d,h){
-  const e=exc[keyOf(d)+'_'+h];
-  if(e) return {name:e,type:'exception'};
-  const r=ruleName(d,h);
-  return r?{name:r,type:'recurring'}:{name:'',type:'empty'};
+  const s=seriesAt(d,h), e=exc[keyOf(d)+'_'+h];
+  if(e) return {name:e,type:'exception',series:s};
+  return s?{name:s.name,type:'recurring',series:s}:{name:'',type:'empty',series:null};
 }
-// Weekly schedule change: takes effect from date d onward only. Earlier dates are untouched.
-function setRule(d,h,name){
-  const key=dayIdx(d)+'_'+h, from=keyOf(d);
-  const list=(rules[key]||[]).filter(r=>r.from!==from);
-  list.push({from:from,name:name.trim()});
-  list.sort((a,b)=>a.from<b.from?-1:1);
-  while(list.length&&!list[0].name) list.shift();
-  if(list.length) rules[key]=list; else delete rules[key];
-  delete exc[from+'_'+h];
+// Schedule change: takes effect from date d onward only. Earlier dates are untouched.
+function setSeries(d,h,name,rep){
+  const ds=keyOf(d), gov=seriesAt(d,h);
+  let to=null;
+  if(gov){ to=gov.to||null; if(gov.from>=ds) series.splice(series.indexOf(gov),1); else gov.to=ds; }
+  series.push({id:newId(),day:dayIdx(d),hour:h,name:name.trim(),from:ds,to:to,rep:rep||{t:'w',n:1}});
+  delete exc[ds+'_'+h];
+  save();
+}
+function endSeries(d,h){
+  const ds=keyOf(d), gov=seriesAt(d,h);
+  if(gov){ if(gov.from>=ds) series.splice(series.indexOf(gov),1); else gov.to=ds; }
+  delete exc[ds+'_'+h];
   save();
 }
 function setExc(d,h,name){exc[keyOf(d)+'_'+h]=name.trim();save();}
 function clearExc(d,h){delete exc[keyOf(d)+'_'+h];save();}
 function getRec(d,h){return recs[keyOf(d)+'_'+h]||null;}
 function setRec(d,h,r){
-  const k=keyOf(d)+'_'+h, note=(r.note||'').trim(), hasFee=typeof r.fee==='number';
-  if(!r.held&&!r.paid&&!note&&!hasFee) delete recs[k];
+  const ds=keyOf(d), k=ds+'_'+h, note=(r.note||'').trim(), name=r.name||'';
+  const auto=name?feeFor(name,ds):null;                 // the client's price on this date
+  // The price is stored inside the session. Later price changes never move an old session.
+  const fee=typeof r.fee==='number'?r.fee:auto;
+  const custom=fee!=null&&fee!==auto;
+  if(!r.held&&!r.paid&&!note&&!custom) delete recs[k];
   else{
-    const o={held:r.held||'',paid:!!r.paid,note:note,name:r.name||''};
-    if(hasFee) o.fee=r.fee;
+    const o={held:r.held||'',paid:!!r.paid,note:note,name:name,t:Date.now()};
+    if(typeof fee==='number') o.fee=fee;
     recs[k]=o;
   }
   save();
@@ -453,7 +569,7 @@ function fmtMoney(n){ return Math.round(n).toLocaleString('en-US')+(settings.cur
 // ---------- Clients ----------
 function clientNames(){
   const set=new Set();
-  for(const k in rules) rules[k].forEach(r=>{if(r.name) set.add(r.name);});
+  series.forEach(s=>{if(s.name) set.add(s.name);});
   for(const k in exc) if(exc[k]) set.add(exc[k]);
   for(const k in recs) if(recs[k].name) set.add(recs[k].name);
   for(const n in fees) set.add(n);
@@ -461,9 +577,18 @@ function clientNames(){
 }
 function clientIsActive(name){
   const today=keyOf(new Date());
-  for(const k in rules){const l=rules[k]; if(l.length&&l[l.length-1].name===name) return true;}
+  if(series.some(s=>s.name===name&&(!s.to||s.to>today))) return true;
   for(const k in exc){ if(exc[k]===name&&k.split('_')[0]>=today) return true; }
   return false;
+}
+function activeSeries(name){
+  const today=keyOf(new Date());
+  return series.filter(s=>s.name===name&&(!s.to||s.to>today)).sort((a,b)=>a.day-b.day||a.hour-b.hour);
+}
+function scheduleSummary(name){
+  const a=activeSeries(name);
+  if(!a.length) return clientIsActive(name)?'Scheduled':'Not currently scheduled';
+  return a.map(s=>(s.rep&&s.rep.t==='d'?'':DAYS_SHORT[s.day]+' ')+pad(s.hour)+':00'+(repShort(s.rep,s.day)?' · '+repShort(s.rep,s.day):'')).join(' | ');
 }
 function clientRecords(name){      // newest first
   return Object.keys(recs).filter(k=>recs[k].name===name).map(k=>{const p=k.split('_');return {ds:p[0],h:+p[1],r:recs[k]};})
@@ -487,7 +612,7 @@ function renameClient(oldN,newN){
   newN=(newN||'').trim();
   if(!newN||newN===oldN) return 'empty';
   if(clientNames().includes(newN)) return 'exists';
-  for(const k in rules) rules[k].forEach(r=>{if(r.name===oldN) r.name=newN;});
+  series.forEach(s=>{if(s.name===oldN) s.name=newN;});
   for(const k in exc) if(exc[k]===oldN) exc[k]=newN;
   for(const k in recs) if(recs[k].name===oldN) recs[k].name=newN;
   if(fees[oldN]){fees[newN]=fees[oldN];delete fees[oldN];}
@@ -521,19 +646,210 @@ function paymentStats(mode){
   return {months:list,unpaid:unpaid,totalUnpaid:totalUnpaid,noFee:noFee,billable:billable};
 }
 
+// ---------- Cloud account (optional, locked with your own passphrase) ----------
+// What leaves this device is one encrypted block. The server stores it and can never read it.
+const CLOUD_DEF={url:'',key:'',email:'',uid:'',token:'',refresh:'',pp:'',rev:0,last:0,on:false};
+let cloud=Object.assign({},CLOUD_DEF,LS.get('tp3_cloud',{}));
+let dataAt=LS.get('tp3_at',0);
+const saveCloud=()=>LS.set('tp3_cloud',cloud);
+const cloudConfigured=()=>!!(cloud.url&&cloud.key);
+const cloudSignedIn=()=>!!(cloudConfigured()&&cloud.token);
+const cloudReady=()=>!!(cloud.on&&cloudSignedIn()&&cloud.pp);
+
+const b64=b=>{const u=new Uint8Array(b);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);};
+const unb64=s=>{const d=atob(s),u=new Uint8Array(d.length);for(let i=0;i<d.length;i++)u[i]=d.charCodeAt(i);return u;};
+const utf8=s=>new TextEncoder().encode(s);
+
+async function deriveKey(pp,salt){
+  const base=await crypto.subtle.importKey('raw',utf8(pp),{name:'PBKDF2'},false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:210000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptPayload(obj,pp,saltB64){
+  const salt=saltB64?unb64(saltB64):crypto.getRandomValues(new Uint8Array(16));
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await deriveKey(pp,salt);
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,utf8(JSON.stringify(obj)));
+  return JSON.stringify({v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct)});
+}
+async function decryptPayload(str,pp){
+  const o=JSON.parse(str);
+  const key=await deriveKey(pp,unb64(o.salt));
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},key,unb64(o.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+const payloadSalt=str=>{try{return JSON.parse(str).salt||'';}catch(e){return '';}};
+
+function cloudFetch(path,opts,noAuth){
+  opts=opts||{};
+  const h=Object.assign({apikey:cloud.key,'Content-Type':'application/json'},opts.headers||{});
+  if(!noAuth&&cloud.token) h.Authorization='Bearer '+cloud.token;
+  return fetch(String(cloud.url).replace(/\/+$/,'')+path,Object.assign({},opts,{headers:h}));
+}
+async function cloudAuth(email,pass,create){
+  const path=create?'/auth/v1/signup':'/auth/v1/token?grant_type=password';
+  let res,j;
+  try{ res=await cloudFetch(path,{method:'POST',body:JSON.stringify({email:email,password:pass})},true); }
+  catch(e){ return {error:'Could not reach the server. Check the project URL and your connection.'}; }
+  try{ j=await res.json(); }catch(e){ j=null; }
+  if(!res.ok) return {error:(j&&(j.msg||j.error_description||j.message||j.error))||('Server said HTTP '+res.status)};
+  if(!j||!j.access_token) return {error:'confirm'};
+  cloud.token=j.access_token; cloud.refresh=j.refresh_token||'';
+  cloud.uid=(j.user&&j.user.id)||''; cloud.email=email; saveCloud();
+  return {ok:true};
+}
+async function cloudRenew(){
+  if(!cloud.refresh) return false;
+  let res; try{ res=await cloudFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:cloud.refresh})},true); }catch(e){ return false; }
+  if(!res.ok) return false;
+  const j=await res.json();
+  cloud.token=j.access_token||cloud.token; cloud.refresh=j.refresh_token||cloud.refresh; saveCloud(); return true;
+}
+async function withAuth(fn){
+  let res=await fn();
+  if(res.status===401&&await cloudRenew()) res=await fn();
+  return res;
+}
+async function cloudGet(){
+  const res=await withAuth(()=>cloudFetch('/rest/v1/vault?select=payload,rev',{method:'GET'}));
+  if(res.status===401) throw new Error('Please sign in again');
+  if(!res.ok) throw new Error('could not read the cloud copy (HTTP '+res.status+')');
+  const rows=await res.json();
+  return rows&&rows.length?rows[0]:null;
+}
+async function cloudPut(payload,baseRev){
+  if(!baseRev){
+    const res=await withAuth(()=>cloudFetch('/rest/v1/vault',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({user_id:cloud.uid,payload:payload,rev:1})}));
+    if(res.status===409) return {conflict:true};
+    if(!res.ok) throw new Error('could not save to the cloud (HTTP '+res.status+')');
+    const r=await res.json();
+    return {rev:(r&&r[0]&&r[0].rev)||1};
+  }
+  const q='/rest/v1/vault?user_id=eq.'+encodeURIComponent(cloud.uid)+'&rev=eq.'+baseRev;
+  const res=await withAuth(()=>cloudFetch(q,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({payload:payload,rev:baseRev+1,updated_at:new Date().toISOString()})}));
+  if(!res.ok) throw new Error('could not save to the cloud (HTTP '+res.status+')');
+  const rows=await res.json();
+  return rows&&rows.length?{rev:rows[0].rev}:{conflict:true};
+}
+
+const localPayload=()=>({series:series,exc:exc,recs:recs,fees:fees,settings:settings,at:dataAt||Date.now()});
+const hasLocalData=()=>!!(series.length||Object.keys(recs).length||Object.keys(exc).length||Object.keys(fees).length);
+// Notes are never dropped: every session key from both sides is kept, the newer edit wins.
+// The schedule, one-week changes and settings come from whichever device saved last.
+function mergePayload(mine,theirs){
+  const newer=(theirs.at||0)>=(mine.at||0)?theirs:mine, other=newer===theirs?mine:theirs;
+  // an empty side never wipes a full one
+  const series2=(newer.series&&newer.series.length)?newer.series:((other.series&&other.series.length)?other.series:[]);
+  const exc2=(newer.exc&&Object.keys(newer.exc).length)?newer.exc:(other.exc||{});
+  const mr=mine.recs||{}, tr=theirs.recs||{}, recs2={};
+  for(const k in Object.assign({},mr,tr)){
+    const a=mr[k], b=tr[k];
+    recs2[k]=(a&&b)?(((b.t||0)>(a.t||0))?b:a):(a||b);
+  }
+  const mf=mine.fees||{}, tf=theirs.fees||{}, fees2={};
+  for(const n in Object.assign({},mf,tf)){
+    const map={};
+    (mf[n]||[]).forEach(f=>{map[f.from]=f;});
+    (tf[n]||[]).forEach(f=>{ if(!(f.from in map)||newer===theirs) map[f.from]=f; });
+    fees2[n]=Object.keys(map).sort().map(k=>map[k]);
+  }
+  return {series:series2,exc:exc2,recs:recs2,fees:fees2,
+          settings:newer.settings||settings,at:Math.max(mine.at||0,theirs.at||0)};
+}
+function adoptPayload(p){
+  series=Array.isArray(p.series)?p.series:[]; exc=p.exc||{}; recs=p.recs||{}; fees=p.fees||{};
+  settings=Object.assign({currency:'Toman',monthMode:'shamsi'},p.settings||{});
+  dataAt=p.at||Date.now();
+  LS.set('tp3_at',dataAt); LS.set('tp3_series',series); LS.set('tp2_exc',exc);
+  LS.set('tp2_rec',recs); LS.set('tp2_fees',fees); LS.set('tp2_settings',settings);
+}
+function snapLocal(){ try{ const a=LS.get('tp3_snap',[]); a.push({at:Date.now(),data:localPayload()}); LS.set('tp3_snap',a.slice(-2)); }catch(e){} }
+
+let syncing=false, syncTimer=null, syncMsg='', watching=false;
+let pending=LS.get('tp3_pending',0);                 // something is saved here but not sent yet
+const setPending=v=>{pending=v?1:0;LS.set('tp3_pending',pending);};
+const offlineNow=()=>typeof navigator!=='undefined'&&navigator.onLine===false;
+const netErr=e=>/failed to fetch|networkerror|load failed|network request failed|fetch failed|connection/i.test(String(e&&e.message||''));
+function setSync(msg,bad){
+  syncMsg=msg;
+  if(typeof document==='undefined') return;
+  const el=document.getElementById('cloudState');
+  if(el){ el.textContent=msg; el.className='hint'+(bad?' bad':''); }
+}
+async function syncNow(){
+  if(!cloudReady()||syncing) return {skipped:true};
+  if(offlineNow()){ setSync(pending?'Offline. Your changes are saved on this phone and will go up when you are back online.':'Offline. Nothing to send.'); return {offline:true}; }
+  syncing=true; setSync('Syncing…');
+  try{
+    const row=await cloudGet();
+    let salt='';
+    if(row){
+      salt=payloadSalt(row.payload);
+      let theirs=null;
+      try{ theirs=await decryptPayload(row.payload,cloud.pp); }
+      catch(e){ setSync('The cloud copy does not open with this passphrase. Nothing on this device was changed.',true); syncing=false; return {badPass:true}; }
+      // a phone that has nothing of its own simply takes the cloud copy
+      const next=hasLocalData()?mergePayload(localPayload(),theirs):theirs;
+      snapLocal(); adoptPayload(next);
+      if(typeof refresh==='function'){ try{refresh();}catch(e){} }
+    }
+    const enc=await encryptPayload(localPayload(),cloud.pp,salt);
+    const put=await cloudPut(enc,row?(row.rev||0):0);
+    if(put.conflict){ setSync('Another device saved at the same moment. Tap Sync now again.',true); syncing=false; return {conflict:true}; }
+    cloud.rev=put.rev; cloud.last=Date.now(); saveCloud();
+    LS.set('tp2_lastbackup',Date.now());
+    setPending(false);
+    setSync('Last synced just now');
+    syncing=false; return {ok:true};
+  }catch(e){
+    if(netErr(e)) setSync('No connection right now. Your changes are safe on this phone and will go up by themselves later.');
+    else setSync('Sync failed: '+(e&&e.message||'unknown error'),true);
+    syncing=false; return {error:e&&e.message,offline:netErr(e)};
+  }
+}
+function queueSync(){
+  if(!cloudReady()) return;
+  setPending(true);
+  clearTimeout(syncTimer); syncTimer=setTimeout(syncNow,8000);
+}
+// Keeps trying by itself: when the connection comes back, when the app comes forward, and now and then.
+function startSyncWatch(){
+  if(watching||typeof window==='undefined') return;
+  watching=true;
+  const go=()=>{ if(cloudReady()&&!offlineNow()) syncNow().then(r=>{ if(r&&r.ok&&typeof refresh==='function') refresh(); }); };
+  window.addEventListener('online',go);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(cloudReady()) syncNow(); } else if(pending) go(); });
+  setInterval(()=>{ if(pending) go(); },120000);
+}
+function cloudSignOut(keep){
+  cloud.token=''; cloud.refresh=''; cloud.on=false;
+  if(!keep){ cloud.pp=''; cloud.rev=0; cloud.last=0; }
+  saveCloud();
+}
+
 // ---------- Backup & restore ----------
 function buildBackup(){
-  return {app:'session-planner',version:3,exportedAt:new Date().toISOString(),data:{rules:rules,exc:exc,recs:recs,fees:fees,settings:settings}};
+  return {app:'session-planner',version:4,exportedAt:new Date().toISOString(),data:{series:series,exc:exc,recs:recs,fees:fees,settings:settings}};
 }
 const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 function validateBackup(obj){
   if(!isObj(obj)||obj.app!=='session-planner'||!isObj(obj.data)) return null;
   const d=obj.data;
-  if(!isObj(d.rules)||!isObj(d.exc)||!isObj(d.recs)||!isObj(d.fees)) return null;
-  for(const k in d.rules){
-    if(!Array.isArray(d.rules[k])) return null;
-    for(const r of d.rules[k]) if(!isObj(r)||typeof r.from!=='string'||typeof r.name!=='string') return null;
-  }
+  if(!isObj(d.exc)||!isObj(d.recs)||!isObj(d.fees)) return null;
+  let list;
+  if(Array.isArray(d.series)){
+    for(const s of d.series){
+      if(!isObj(s)||typeof s.name!=='string'||typeof s.day!=='number'||typeof s.hour!=='number'||typeof s.from!=='string') return null;
+      if(s.to!=null&&typeof s.to!=='string') return null;
+      if(s.rep!=null&&!isObj(s.rep)) return null;
+    }
+    list=d.series;
+  }else if(isObj(d.rules)){                    // backups made before repeat patterns existed
+    for(const k in d.rules){
+      if(!Array.isArray(d.rules[k])) return null;
+      for(const r of d.rules[k]) if(!isObj(r)||typeof r.from!=='string'||typeof r.name!=='string') return null;
+    }
+    list=convertRules(d.rules);
+  }else return null;
   for(const k in d.exc) if(typeof d.exc[k]!=='string') return null;
   for(const k in d.recs) if(!isObj(d.recs[k])) return null;
   for(const k in d.fees){
@@ -541,23 +857,25 @@ function validateBackup(obj){
     for(const f of d.fees[k]) if(!isObj(f)||typeof f.from!=='string'||typeof f.amount!=='number') return null;
   }
   const names=new Set();
-  for(const k in d.rules) d.rules[k].forEach(r=>{if(r.name) names.add(r.name);});
+  list.forEach(s=>{if(s.name) names.add(s.name);});
   for(const k in d.exc) if(d.exc[k]) names.add(d.exc[k]);
   for(const k in d.recs) if(d.recs[k].name) names.add(d.recs[k].name);
   for(const n in d.fees) names.add(n);
   return {exportedAt:obj.exportedAt||'',clients:names.size,records:Object.keys(d.recs).length};
 }
 function applyBackup(obj){
-  rules=obj.data.rules; exc=obj.data.exc; recs=obj.data.recs; fees=obj.data.fees;
-  settings=Object.assign({currency:'Toman',monthMode:'shamsi'},isObj(obj.data.settings)?obj.data.settings:{});
+  const d=obj.data;
+  series=Array.isArray(d.series)?d.series:convertRules(d.rules);
+  exc=d.exc; recs=d.recs; fees=d.fees;
+  settings=Object.assign({currency:'Toman',monthMode:'shamsi'},isObj(d.settings)?d.settings:{});
   save();
 }
 function needsBackup(){
-  const has=Object.keys(recs).length>0||Object.keys(rules).length>0;
+  const has=Object.keys(recs).length>0||series.length>0;
   if(!has) return false;
   const last=LS.get('tp2_lastbackup',0), snooze=LS.get('tp2_backup_snooze',0), now=Date.now();
   if(now<snooze) return false;
-  return !last||now-last>30*86400000;
+  return !last||now-last>7*86400000;
 }
 
 // ---------- PIN ----------
@@ -639,14 +957,23 @@ function buildExport(only){
           fileName:(only?'client-notes-':'session-notes-')+s.y+'-'+pad(s.m)+'-'+pad(s.d)+'.txt'};
 }
 function wipeAll(){
-  rules={};exc={};recs={};fees={};save();
+  // Signing out first, so an empty device can never push its emptiness to the cloud copy.
+  if(typeof cloudSignOut==='function') cloudSignOut(false);
+  rules={};series=[];exc={};recs={};fees={};save();
   try{
     const del=[];
     for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^therapy_(rec|exc)_/.test(k))del.push(k);}
     del.forEach(k=>localStorage.removeItem(k));
-    localStorage.removeItem('tp2_pin');
+    ['tp2_pin','tp2_rules','tp3_snap','tp3_at','tp3_cloud','tp2_lastbackup','tp2_backup_snooze'].forEach(k=>localStorage.removeItem(k));
   }catch(e){}
+  if(typeof cloud!=='undefined') cloud=Object.assign({},CLOUD_DEF);
+  dataAt=0;
 }
+
+migrateOld();
+migrateRules();
+migrateFeeSnapshots();
+try{ if(typeof navigator!=='undefined'&&navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 </script>
 
 <script>
@@ -665,7 +992,7 @@ function showView(v){
   Object.keys(VIEW_IDS).forEach(n=>{$(VIEW_IDS[n]).hidden=(n!==v);});
   const tab=v==='client'?'clients':v;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
-  if(v!=='schedule') $('backupBanner').hidden=true;
+  if(v!=='schedule'){ $('backupBanner').hidden=true; $('updBanner').hidden=true; }
   refresh();
   window.scrollTo({top:0});
 }
@@ -723,7 +1050,7 @@ function renderSchedule(){
       if(keyOf(d)===todayKey) cls+=' today';
       if(info.name){
         cls+=info.type==='exception'?' exc':' rec';
-        inner='<span class="nm">'+esc(info.name)+'</span>'+(info.type==='exception'?'<span class="tag">This week only</span>':'')+'<span class="marks">'+marksHtml(r)+'</span>';
+        inner='<span class="nm">'+esc(info.name)+'</span>'+(info.type==='exception'?'<span class="tag">This week only</span>':(repShort(info.series.rep,info.series.day)?'<span class="tag s">'+esc(repShort(info.series.rep,info.series.day))+'</span>':''))+'<span class="marks">'+marksHtml(r)+'</span>';
       }
       g.push('<button class="'+cls+'" data-d="'+keyOf(d)+'" data-h="'+h+'" aria-label="'+esc(info.name||'Empty')+', '+pad(h)+':00">'+inner+'</button>');
     });
@@ -743,7 +1070,7 @@ function renderSchedule(){
     let cls='slot', inner='<span class="add">+ Add client</span>';
     if(info.name){
       cls+=info.type==='exception'?' exc':' rec';
-      inner='<span class="nm">'+esc(info.name)+'</span>'+(info.type==='exception'?'<span class="sub">This week only</span>':'')+(marksHtml(r)?'<span class="chips">'+chipsHtml(r)+'</span>':'');
+      inner='<span class="nm">'+esc(info.name)+'</span>'+(info.type==='exception'?'<span class="sub">This week only</span>':(repShort(info.series.rep,info.series.day)?'<span class="sub">'+esc(repShort(info.series.rep,info.series.day))+'</span>':''))+(marksHtml(r)?'<span class="chips">'+chipsHtml(r)+'</span>':'');
     }
     return '<div class="drow" data-h="'+h+'"><span class="dt">'+pad(h)+':00</span><button class="'+cls+'" data-d="'+keyOf(day)+'" data-h="'+h+'">'+inner+'</button></div>';
   }).join('');
@@ -812,25 +1139,31 @@ function sessionPanel(d,h,info){
   const ds=keyOf(d), defFee=info.name?feeFor(info.name,ds):null;
   const w=mk('div','panel');
   w.innerHTML=
-    (info.type==='none'?'':'<div class="who"><span class="chip '+info.type+'">'+(info.type==='exception'?'This week only':'Weekly')+'</span><strong>'+esc(info.name)+'</strong></div>')+
+    (info.type==='none'?'':'<div class="who"><span class="chip '+info.type+'">'+(info.type==='exception'?'This week only':repLabel(info.series))+'</span><strong>'+esc(info.name)+'</strong></div>')+
     '<fieldset><legend>Was the session held?</legend><div class="seg">'+
       '<input type="radio" name="held" id="hy" value="yes"><label for="hy">Held</label>'+
       '<input type="radio" name="held" id="hn" value="no"><label for="hn">Not held</label>'+
       '<input type="radio" name="held" id="hu" value=""><label for="hu">Not set</label>'+
     '</div></fieldset>'+
     '<label class="row" for="paid"><input type="checkbox" id="paid"><span>Fee for this session is paid</span></label>'+
-    '<div><label class="lbl" for="sfee">Fee for this session (optional)</label><input id="sfee" type="text" inputmode="decimal" autocomplete="off"></div>'+
+    '<div><label class="lbl" for="sfee">Fee for this session</label><input id="sfee" type="text" inputmode="decimal" autocomplete="off">'+
+      '<p class="hint" id="feeNote"></p><button type="button" class="b ghost small" id="feeReset" hidden>Use '+esc(info.name||'client')+'\u2019s current fee</button></div>'+
     '<div><label class="lbl" for="note">Session notes</label><textarea id="note" dir="auto" placeholder="Write notes for this session…"></textarea></div>'+
     '<button class="b primary wide" id="saveRec">Save</button>';
   w.querySelector('input[name="held"][value="'+(r.held||'')+'"]').checked=true;
   w.querySelector('#paid').checked=!!r.paid;
   w.querySelector('#note').value=r.note||'';
-  const sf=w.querySelector('#sfee');
-  sf.placeholder=defFee!=null?'Default: '+fmtMoney(defFee):'No fee set for this client';
-  if(typeof r.fee==='number') sf.value=String(r.fee);
+  const sf=w.querySelector('#sfee'), fnote=w.querySelector('#feeNote'), freset=w.querySelector('#feeReset');
+  const shown=typeof r.fee==='number'?r.fee:defFee;
+  sf.value=shown!=null?String(shown):'';
+  sf.placeholder=defFee!=null?fmtMoney(defFee):'No fee set for this client';
+  if(shown==null) fnote.textContent='This client has no fee yet. Set it in the Clients tab, or type an amount here.';
+  else if(shown===defFee) fnote.textContent='Taken from '+(info.name||'the client')+'\u2019s fee list. It is saved with this session, so a later price change will not move it.';
+  else{ fnote.textContent='Custom amount for this session. '+(info.name||'The client')+'\u2019s fee on this date is '+(defFee!=null?fmtMoney(defFee):'not set')+'.'; freset.hidden=false; }
+  freset.onclick=()=>{ sf.value=defFee!=null?String(defFee):''; freset.hidden=true; fnote.textContent=defFee!=null?'Back to '+(info.name||'the client')+'\u2019s fee.':''; };
   w.querySelector('#saveRec').onclick=()=>{
     const sel=w.querySelector('input[name="held"]:checked');
-    let fee;
+    let fee;                                  // empty box = use the client’s fee
     if(sf.value.trim()){ fee=parseAmount(sf.value); if(fee===null){toast('Fee must be a number');sf.focus();return;} }
     setRec(d,h,{held:sel?sel.value:'',paid:w.querySelector('#paid').checked,note:w.querySelector('#note').value,name:info.name,fee:fee});
     finish('Saved');
@@ -839,30 +1172,59 @@ function sessionPanel(d,h,info){
 }
 
 function schedulePanel(d,h,info){
-  const w=mk('div','panel');
+  const w=mk('div','panel'), ds=keyOf(d);
   w.innerHTML=
     '<div><label class="lbl" for="cname">Client name</label><input id="cname" type="text" maxlength="40" dir="auto" autocomplete="off"></div>'+
-    '<p class="hint">Schedule changes apply from <b>'+esc(gFull(d))+'</b> onward. Earlier weeks stay as they were.</p>'+
+    '<div><span class="lbl">How often does this client come?</span><div class="modes">'+
+      '<label class="wkc"><input type="radio" name="mode" value="w1"><span><b>Every week</b></span></label>'+
+      '<label class="wkc"><input type="radio" name="mode" value="w2"><span><b>Every 2 weeks</b><br><small>Next session is 2 weeks after this date</small></span></label>'+
+      '<label class="wkc"><input type="radio" name="mode" value="d"><span><b>Once a month, on a fixed date</b><br><small>Same date every month</small></span></label>'+
+    '</div></div>'+
+    '<div id="calBox" hidden><label class="lbl" for="cal">Which calendar?</label><select id="cal"><option value="shamsi">Shamsi date</option><option value="gregorian">Gregorian date</option></select></div>'+
+    '<p class="rule" id="ruleLine"></p><p class="hint preview" id="repHint"></p>'+
+    '<p class="hint">Changes apply from <b>'+esc(gFull(d))+'</b> onward. Earlier weeks stay as they were.</p>'+
     '<div class="btns"></div>';
   const input=w.querySelector('#cname'); input.value=info.name;
+  const calSel=w.querySelector('#cal'), calBox=w.querySelector('#calBox'), hint=w.querySelector('#repHint'), ruleLine=w.querySelector('#ruleLine');
+  const radios=[...w.querySelectorAll('input[name=mode]')];
+  const gs=info.series, grep=gs&&gs.rep;
+  calSel.value=(grep&&grep.t==='d'&&grep.cal)||settings.monthMode||'shamsi';
+  const mode0=grep&&grep.t==='d'?'d':(grep&&grep.t==='w'&&grep.n===2?'w2':'w1');
+  radios.forEach(r=>{r.checked=r.value===mode0;});
+  const mode=()=>(radios.find(r=>r.checked)||{}).value||'w1';
+  const curRep=()=>{
+    const m=mode();
+    if(m==='w1') return {t:'w',n:1};
+    if(m==='w2') return {t:'w',n:2};
+    const greg=calSel.value==='gregorian';
+    return {t:'d',dom:greg?d.getDate():shamsi(d).d,cal:calSel.value};
+  };
+  const upd=()=>{
+    calBox.hidden=mode()!=='d';
+    const rep=curRep();
+    ruleLine.textContent='Rule: '+(repShort(rep,dayIdx(d))||'Every week');
+    hint.innerHTML='Sessions will be:<br>'+upcoming(rep,ds,d,4).map(x=>esc(gFull(x))).join('<br>');
+  };
+  radios.forEach(r=>r.onchange=upd); calSel.onchange=upd; upd();
+
   const box=w.querySelector('.btns');
   const need=()=>{const v=input.value.trim(); if(!v){toast('Enter a name first');input.focus();return null;} return v;};
   const add=(label,cls,fn)=>{const b=mk('button','b wide '+cls,label);b.onclick=fn;box.appendChild(b);return b;};
 
-  add(info.type==='empty'?'Save, repeat weekly from this date':'Apply from this date onward','primary',()=>{
-    const v=need(); if(!v) return; setRule(d,h,v); finish('Weekly schedule saved');
+  add(info.type==='empty'?'Save, repeat from this date':'Apply from this date onward','primary',()=>{
+    const v=need(); if(!v) return; setSeries(d,h,v,curRep()); finish('Schedule saved');
   });
   add('This week only','amber',()=>{
     const v=need(); if(!v) return; setExc(d,h,v); finish('Saved for this week only');
   });
-  if(info.type==='exception'&&ruleName(d,h)){
-    add('Back to weekly schedule','ghost',()=>{clearExc(d,h);finish('Back to weekly schedule');});
+  if(info.type==='exception'&&info.series){
+    add('Back to regular schedule','ghost',()=>{clearExc(d,h);finish('Back to regular schedule');});
   }
   if(info.type!=='empty'){
-    const oneTime=info.type==='exception'&&!ruleName(d,h);
+    const oneTime=info.type==='exception'&&!info.series;
     const del=add(oneTime?'Delete this session':'Remove from this date onward','danger',()=>{});
     armed(del,'Tap again to confirm',()=>{
-      if(oneTime){clearExc(d,h);} else {setRule(d,h,'');}
+      if(oneTime){clearExc(d,h);} else {endSeries(d,h);}
       finish('Removed (earlier notes are kept)');
     });
   }
@@ -965,7 +1327,7 @@ function renderClient(){
   const today=keyOf(new Date()), cur=feeFor(name,today);
   v.innerHTML=
     '<button class="b ghost small" id="back">‹ Clients</button>'+
-    '<div class="vhead" style="margin-top:12px"><h1>'+esc(name)+'</h1><p>'+(clientIsActive(name)?'Scheduled':'Not currently scheduled')+'</p></div>'+
+    '<div class="vhead" style="margin-top:12px"><h1>'+esc(name)+'</h1><p>'+esc(scheduleSummary(name))+'</p></div>'+
     '<div class="card stats"><div><b>'+sum.held+'</b><span>Held</span></div><div><b>'+sum.notHeld+'</b><span>Not held</span></div><div><b>'+sum.unpaidCount+'</b><span>Unpaid'+(sum.unpaidAmt?' · '+esc(fmtMoney(sum.unpaidAmt)):'')+'</span></div></div>'+
     '<section class="card"><h3>Session fee</h3>'+
       '<p class="big">'+(cur!=null?esc(fmtMoney(cur))+' <small>per session, today</small>':'No fee set')+'</p>'+
@@ -974,30 +1336,50 @@ function renderClient(){
         '<div><label for="feeAmt">New fee</label><input id="feeAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="Amount"></div>'+
         '<div><label for="feeFrom">Starting from</label><input id="feeFrom" type="date"></div>'+
         '<button class="b primary full" id="feeSave">Save fee</button>'+
+        '<button class="b ghost full" id="feeCancel" hidden>Cancel</button>'+
       '</div>'+
-      '<p class="hint" style="margin-top:8px">'+(fl.length?'The new fee applies from the chosen date onward. Earlier sessions keep their old price.':'Leave the date empty to use this fee for all earlier sessions too.')+'</p>'+
+      '<p class="hint" style="margin-top:8px">'+(fl.length?'The new fee counts from the date you pick. Sessions you already recorded keep the amount saved with them.':'Leave the date empty to use this fee for earlier sessions too.')+'</p>'+
     '</section>'+
     '<section class="card"><h3>Actions</h3><div class="btns"><button class="b ghost wide" id="exClient">Export notes for this client</button><button class="b ghost wide" id="renBtn">Rename client</button></div><div class="panel rest" id="renBox" hidden>'+
       '<p class="hint">Renaming changes this client\'s name everywhere, including past sessions.</p><input id="renIn" type="text" maxlength="40" dir="auto" autocomplete="off" aria-label="New name"><button class="b primary wide" id="renSave">Rename</button></div></section>'+
     '<h3 class="sec">Sessions</h3><div id="sess"></div>';
 
   const hist=$('hist');
+  let feeEdit=null;                                  // the row being changed, by its start date
   fl.slice().reverse().forEach(f=>{
     const li=mk('li');
     const label=f.from===SINCE_START?'Since the start':'From '+gFull(parseKey(f.from));
-    li.appendChild(mk('span',null,label+' · '+fmtMoney(f.amount)));
-    const x=mk('button',null,'Remove'); li.appendChild(x);
-    armed(x,'Tap again',()=>{removeFee(name,f.from);toast('Fee removed');renderClient();});
+    li.appendChild(mk('span',null,label+' \u00b7 '+fmtMoney(f.amount)));
+    const acts=mk('span','acts');
+    const ed=mk('button',null,'Edit');
+    ed.onclick=()=>{
+      feeEdit=f.from;
+      $('feeAmt').value=String(f.amount);
+      $('feeFrom').value=f.from===SINCE_START?'':f.from;
+      $('feeSave').textContent='Update this fee';
+      $('feeCancel').hidden=false;
+      $('feeAmt').focus();
+    };
+    acts.appendChild(ed);
+    const x=mk('button',null,'Remove'); acts.appendChild(x);
+    armed(x,'Tap again to remove',()=>{removeFee(name,f.from);toast('Fee removed');renderClient();});
+    li.appendChild(acts);
     hist.appendChild(li);
   });
   if(fl.length) $('feeFrom').value=today;
 
   $('back').onclick=()=>showView('clients');
+  $('feeCancel').onclick=()=>renderClient();
   $('feeSave').onclick=()=>{
     const amt=parseAmount($('feeAmt').value);
     if(amt===null){toast('Enter the fee as a number');$('feeAmt').focus();return;}
-    const from=$('feeFrom').value||(fl.length?today:SINCE_START);
-    setFee(name,from,amt); toast('Fee saved'); renderClient();
+    const picked=$('feeFrom').value;
+    if(feeEdit!=null){
+      const from=picked||feeEdit;
+      if(from!==feeEdit) removeFee(name,feeEdit);
+      setFee(name,from,amt); toast('Fee updated'); renderClient(); return;
+    }
+    setFee(name,picked||(fl.length?today:SINCE_START),amt); toast('Fee saved'); renderClient();
   };
   $('exClient').onclick=()=>openExport(name);
   $('renBtn').onclick=()=>{const b=$('renBox'); b.hidden=!b.hidden; if(!b.hidden){$('renIn').value=name;$('renIn').focus();}};
@@ -1055,12 +1437,121 @@ function wirePay(v){
   };
 }
 
+// ---------- Account & sync box ----------
+const VAULT_SQL='create table if not exists public.vault (\n'+
+'  user_id uuid primary key references auth.users on delete cascade,\n'+
+'  payload text not null,\n'+
+'  rev bigint not null default 1,\n'+
+'  updated_at timestamptz not null default now()\n'+
+');\n'+
+'alter table public.vault enable row level security;\n'+
+'create policy "vault_select" on public.vault for select using (auth.uid() = user_id);\n'+
+'create policy "vault_insert" on public.vault for insert with check (auth.uid() = user_id);\n'+
+'create policy "vault_update" on public.vault for update using (auth.uid() = user_id) with check (auth.uid() = user_id);';
+
+function cloudStateText(){
+  if(!cloudConfigured()) return 'Not set up. Everything is only on this device.';
+  if(!cloudSignedIn()) return 'Server saved. Please sign in.';
+  if(!cloud.pp) return 'Signed in as '+cloud.email+'. One step left: the passphrase.';
+  if(!cloud.on) return 'Sync is off on this device.';
+  const when=cloud.last?'Last synced '+gFull(new Date(cloud.last))+' at '+pad(new Date(cloud.last).getHours())+':'+pad(new Date(cloud.last).getMinutes()):'On. Not synced yet.';
+  if(offlineNow()) return 'Offline. '+(pending?'Changes are waiting on this phone.':'Everything here is up to date.')+' '+when;
+  return when+(pending?' \u00b7 changes waiting to go up':'');
+}
+function renderCloudBox(){
+  const box=$('cloudBox'); if(!box) return;
+  setSync(cloudStateText());
+  const step=!cloudConfigured()?1:(!cloudSignedIn()?2:(!cloud.pp?3:4));
+  if(step===1){
+    box.innerHTML=
+      '<p class="hint">Today everything lives only on this phone. With an account your schedule and notes are kept on a server too, so a deleted app or a lost phone does not take them with it. The notes are locked on this device first, with a passphrase only you know, so the server holds nothing but unreadable text.</p>'+
+      '<details class="setup"><summary>Set up the account — once, about 5 minutes</summary>'+
+        '<ol class="steps">'+
+        '<li>Go to supabase.com and make a free account.</li>'+
+        '<li>Create a new project. For the region pick <b>Central EU (Frankfurt)</b>. Keep the database password somewhere safe.</li>'+
+        '<li>In the project open <b>SQL Editor</b>, paste the text below, press <b>Run</b>.</li>'+
+        '<li>Open <b>Project Settings → API</b>. Copy the <b>Project URL</b> and the <b>anon public</b> key into the two boxes here.</li>'+
+        '<li>Open <b>Authentication → Sign In / Providers → Email</b> and turn <b>Confirm email</b> off. Otherwise click the link in the e-mail that arrives.</li>'+
+        '</ol>'+
+        '<pre class="sql">'+esc(VAULT_SQL)+'</pre>'+
+        '<button class="b ghost small" id="sqlCopy">Copy the SQL</button>'+
+      '</details>'+
+      '<div><label class="lbl" for="cUrl">Project URL</label><input id="cUrl" type="url" autocomplete="off" placeholder="https://abcd.supabase.co"></div>'+
+      '<div><label class="lbl" for="cKey">anon public key</label><input id="cKey" type="text" autocomplete="off" placeholder="eyJ…"></div>'+
+      '<button class="b primary wide" id="cSave">Save</button>';
+    $('sqlCopy').onclick=()=>copyText(VAULT_SQL,'SQL copied');
+    $('cSave').onclick=()=>{
+      const u=$('cUrl').value.trim().replace(/\/+$/,''), k=$('cKey').value.trim();
+      if(!/^https:\/\/[^\s]+$/.test(u)){toast('The project URL should start with https://');return;}
+      if(k.length<20){toast('That key looks too short');return;}
+      cloud.url=u; cloud.key=k; saveCloud(); renderCloudBox();
+    };
+    return;
+  }
+  if(step===2){
+    box.innerHTML=
+      '<div><label class="lbl" for="cMail">E-mail</label><input id="cMail" type="email" autocomplete="username" dir="ltr"></div>'+
+      '<div><label class="lbl" for="cPass">Password</label><input id="cPass" type="password" autocomplete="current-password" dir="ltr"></div>'+
+      '<div class="btns"><button class="b primary wide" id="cIn">Sign in</button>'+
+      '<button class="b ghost wide" id="cUp">Create a new account</button>'+
+      '<button class="b ghost wide" id="cKeys">Change the project keys</button></div>';
+    $('cMail').value=cloud.email||'';
+    const go=async create=>{
+      const m=$('cMail').value.trim(), p=$('cPass').value;
+      if(!m||!p){toast('Fill in both boxes');return;}
+      if(create&&p.length<8){toast('Use a password of at least 8 characters');return;}
+      setSync('Connecting…');
+      const r=await cloudAuth(m,p,create);
+      if(r.error==='confirm'){setSync('Check your e-mail and click the link, then sign in.',true);return;}
+      if(r.error){setSync(r.error,true);return;}
+      $('cPass').value=''; renderCloudBox();
+    };
+    $('cIn').onclick=()=>go(false);
+    $('cUp').onclick=()=>go(true);
+    $('cKeys').onclick=()=>{cloud.url='';cloud.key='';saveCloud();renderCloudBox();};
+    return;
+  }
+  if(step===3){
+    box.innerHTML=
+      '<p class="hint">This passphrase locks your notes before they leave the phone. It is not your account password and the server never sees it. On a second device, type the same passphrase to open the same notes.</p>'+
+      '<p class="hint bad">If you forget it, nobody can open the cloud copy — not me, not the server. Write it down somewhere safe.</p>'+
+      '<div><label class="lbl" for="pp1">Passphrase</label><input id="pp1" type="password" autocomplete="new-password" dir="ltr"></div>'+
+      '<div><label class="lbl" for="pp2">Repeat it</label><input id="pp2" type="password" autocomplete="new-password" dir="ltr"></div>'+
+      '<button class="b primary wide" id="ppSave">Turn on sync</button>'+
+      '<button class="b ghost wide" id="cOut2">Sign out</button>';
+    $('ppSave').onclick=async()=>{
+      const a=$('pp1').value, b=$('pp2').value;
+      if(a.length<8){toast('Use at least 8 characters');return;}
+      if(a!==b){toast('The two do not match');return;}
+      cloud.pp=a; cloud.on=true; saveCloud();
+      renderCloudBox();
+      const r=await syncNow();
+      if(r&&r.badPass){ cloud.pp=''; cloud.on=false; saveCloud(); renderCloudBox();
+        setSync('This cloud copy was locked with a different passphrase. Try the one you used before.',true); }
+      else renderCloudBox();
+    };
+    $('cOut2').onclick=()=>{cloudSignOut(false);renderCloudBox();};
+    return;
+  }
+  box.innerHTML=
+    '<p class="hint">Signed in as '+esc(cloud.email||'')+'. Notes are locked on this device before they are sent, so the server cannot read them.</p>'+
+    '<div class="btns"><button class="b primary wide" id="cSync">Sync now</button>'+
+    '<button class="b ghost wide" id="cOff">'+(cloud.on?'Pause sync on this device':'Turn sync back on')+'</button>'+
+    '<button class="b danger wide" id="cForget">Sign out of this device</button></div>'+
+    '<p class="hint">The app works with no connection at all: everything is written on this phone first. When the connection comes back it goes up by itself, so you can keep writing notes on a plane or with no signal.</p>'+
+    '<p class="hint">Signing out leaves the data on this device and in the cloud. It only removes the login and the passphrase from this phone.</p>';
+  $('cSync').onclick=async()=>{ const r=await syncNow(); if(r&&r.ok){refresh();} renderCloudBox(); };
+  $('cOff').onclick=()=>{cloud.on=!cloud.on;saveCloud();renderCloudBox();};
+  armed($('cForget'),'Tap again to sign out',()=>{cloudSignOut(false);renderCloudBox();toast('Signed out on this device');});
+}
+
 // ---------- Settings, backup, PIN ----------
 function renderSettings(){
   const v=$('vSettings'), last=LS.get('tp2_lastbackup',0);
   v.innerHTML=
-    '<div class="vhead"><h1>Settings</h1><p>Everything stays on this device</p></div>'+
+    '<div class="vhead"><h1>Settings</h1><p>'+(cloudReady()?'Kept on this device and in your account':'Everything stays on this device')+'</p></div>'+
     '<section class="card"><h3>Currency</h3><p class="hint">Shown next to amounts, for example Toman or EUR.</p><input id="cur" type="text" maxlength="12" autocomplete="off" aria-label="Currency"></section>'+
+    '<section class="card"><h3>Account &amp; sync</h3><p class="hint" id="cloudState"></p><div id="cloudBox"></div></section>'+
     '<section class="card"><h3>Backup</h3>'+
       '<p class="hint" id="lastBk">'+(last?'Last backup: '+esc(gFull(new Date(last))):'You have not made a backup yet.')+'</p>'+
       '<div class="btns" id="bkBtns"></div>'+
@@ -1075,7 +1566,7 @@ function renderSettings(){
     '<section class="card"><h3>PIN lock</h3><p class="hint" id="pinState"></p><div class="panel" id="pinBox"></div>'+
       '<p class="hint">The PIN hides the screen when the app opens. It does not encrypt the data stored in your browser.</p></section>'+
     '<section class="card"><h3>Notes</h3><button class="b ghost wide" id="exAll">Export all notes</button></section>'+
-    '<section class="card"><h3>Delete data</h3><p class="hint">Deletes all schedules, notes, fees and the PIN from this device.</p><button class="b danger wide" id="wipeBtn">Delete all app data</button></section>';
+    '<section class="card"><h3>Delete data</h3><p class="hint">Deletes all schedules, notes, fees and the PIN from this device, and signs this device out of the account. The copy in your account is not deleted.</p><button class="b danger wide" id="wipeBtn">Delete all app data</button></section>';
 
   const cur=$('cur'); cur.value=settings.currency||'';
   cur.onchange=()=>{settings.currency=cur.value.trim();save();toast('Currency saved');};
@@ -1100,6 +1591,7 @@ function renderSettings(){
   $('exAll').onclick=()=>openExport();
   armed($('wipeBtn'),'Tap again to delete everything',()=>{wipeAll();toast('All data deleted');renderSettings();});
   renderPinBox();
+  renderCloudBox();
 }
 function handleRestore(text){
   let obj; try{obj=JSON.parse(String(text).replace(/^﻿/,''));}catch(e){obj=null;}
@@ -1209,13 +1701,23 @@ $('installBtn').onclick=async()=>{
   installEvt.prompt(); await installEvt.userChoice; installEvt=null; $('install').hidden=true;
 };
 $('installX').onclick=()=>{$('install').hidden=true;LS.set('tp2_install_dismissed',1);};
+$('updNow').onclick=()=>location.reload();
+$('updX').onclick=()=>{$('updBanner').hidden=true;};
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // the app opens from its own copy, so a new version shows up on the next open
+  navigator.serviceWorker.addEventListener('message',ev=>{
+    if(ev.data&&ev.data.type==='updated') $('updBanner').hidden=false;
+  });
 }
 
 migrateOld();
 renderSchedule();
 if(hasPin()) lockApp(); else scrollToNow();
+
+// keep the cloud copy and this device in step; the app itself never waits for the network
+startSyncWatch();
+if(cloudReady()&&!offlineNow()) setTimeout(()=>{syncNow().then(r=>{if(r&&r.ok)refresh();});},1500);
 </script>
 </body>
 </html>
